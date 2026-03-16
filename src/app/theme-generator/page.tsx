@@ -9,9 +9,9 @@ export default function ThemeGeneratorPage() {
             <Layers className="size-8" />
         </span>
         <div className="flex-1">
-          <h1 className="font-headline text-4xl font-bold">AI Theme Generator</h1>
+          <h1 className="font-headline text-4xl font-bold">Thematic Rewriter</h1>
           <p className="text-lg text-muted-foreground">
-            Analyze and rewrite your narrative to perfectly align with your chosen theme. Strengthen cause and effect, refine your plot, and get actionable writing suggestions.
+            Rewrite entire books or chapters in the style of your favorite author, strengthen plot points, and align your narrative with a core theme.
           </p>
         </div>
       </header>

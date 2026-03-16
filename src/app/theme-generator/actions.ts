@@ -12,6 +12,7 @@ const ThematicRewriterInputSchema = z.object({
     'Plot Structure',
     'World-Building Consistency'
   ]),
+  authorStyle: z.string().optional(),
 });
 
 export type FormState = {
@@ -28,6 +29,7 @@ export async function generateThematicRewrite(
     storyContent: formData.get('storyContent'),
     desiredTheme: formData.get('desiredTheme'),
     analysisFocus: formData.get('analysisFocus'),
+    authorStyle: formData.get('authorStyle'),
   });
 
   if (!validatedFields.success) {

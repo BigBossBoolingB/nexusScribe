@@ -49,8 +49,8 @@ const tools = [
     imageId: 'ingestion-bg',
   },
   {
-    title: 'Theme Generator',
-    description: 'Rewrite your plot to perfectly align with a chosen theme.',
+    title: 'Thematic Rewriter',
+    description: "Rewrite manuscripts in an author's style or to fit a new theme.",
     href: '/theme-generator',
     icon: Layers,
     imageId: 'theme-generator-bg',

@@ -39,16 +39,16 @@ export function ThemeGeneratorClient() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="storyContent">Story Content</Label>
+              <Label htmlFor="storyContent">Story Content or Full Manuscript</Label>
               <Textarea
                 id="storyContent"
                 name="storyContent"
-                placeholder="Paste a chapter, plot outline, or story summary here..."
+                placeholder="Paste your full book, chapter, or plot outline here to have it rewritten..."
                 required
                 rows={10}
               />
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="grid gap-2">
                 <Label htmlFor="desiredTheme">Desired Theme</Label>
                 <Input
@@ -57,6 +57,14 @@ export function ThemeGeneratorClient() {
                     placeholder="e.g., Redemption, The price of power"
                     required
                 />
+                </div>
+                 <div className="grid gap-2">
+                    <Label htmlFor="authorStyle">Author Style (Optional)</Label>
+                    <Input
+                        id="authorStyle"
+                        name="authorStyle"
+                        placeholder="e.g., Jane Austen, William Gibson"
+                    />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="analysisFocus">Analysis Focus</Label>

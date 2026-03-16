@@ -111,10 +111,10 @@ const navItems: NavItemGroup[] = [
         tooltip: 'Ingest Content',
       },
       {
-        title: 'Theme Generator',
+        title: 'Thematic Rewriter',
         href: '/theme-generator',
         icon: Layers,
-        tooltip: 'AI Theme Generator',
+        tooltip: 'Thematic Rewriter',
       },
     ],
   },

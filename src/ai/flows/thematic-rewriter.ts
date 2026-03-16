@@ -19,6 +19,7 @@ const ThematicRewriterInputSchema = z.object({
       'Plot Structure',
       'World-Building Consistency'
     ]).describe('The specific area of analysis and rewriting to focus on.'),
+  authorStyle: z.string().optional().describe('The writing style of a famous author to mimic (e.g., "Ernest Hemingway", "Jane Austen", "William Gibson").'),
 });
 export type ThematicRewriterInput = z.infer<typeof ThematicRewriterInputSchema>;
 
@@ -54,10 +55,16 @@ const prompt = ai.definePrompt({
 
 **Desired Theme:** {{{desiredTheme}}}
 **Analysis Focus:** {{{analysisFocus}}}
+{{#if authorStyle}}
+**Author Style to Mimic:** {{{authorStyle}}}
+{{/if}}
 
 **Your Task:**
 1.  **Analyze and Summarize:** Briefly summarize how the provided story content can be thematically strengthened.
 2.  **Rewrite Plot Points:** Identify key events in the story. Rewrite and reorder them to create a stronger cause-and-effect chain that revolves around the 'Desired Theme'. For each rewritten point, provide the original event, the revised event, and a clear justification for the change. Focus on the 'Analysis Focus'.
+{{#if authorStyle}}
+    When rewriting, adopt the vocabulary, sentence structure, and tone of {{{authorStyle}}}.
+{{/if}}
 3.  **Provide Writing Suggestions:** Offer three concise, button-style suggestions that the writer can use to further enhance their work based on the theme and analysis.
 
 Produce a JSON object that follows the specified output schema.
