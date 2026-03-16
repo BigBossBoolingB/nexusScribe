@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
 import { generatePlot } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +22,7 @@ function SubmitButton() {
 }
 
 export function PlotWeaverClient() {
-  const [state, formAction] = useFormState(generatePlot, {
+  const [state, formAction] = useActionState(generatePlot, {
     message: '',
     data: null,
   });

@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
 import { generateCharacters } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +23,7 @@ function SubmitButton() {
 }
 
 export function CharacterForgeClient() {
-  const [state, formAction] = useFormState(generateCharacters, {
+  const [state, formAction] = useActionState(generateCharacters, {
     message: '',
     data: null,
   });

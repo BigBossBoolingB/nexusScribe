@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
 import { ingestAndTagContent } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +23,7 @@ function SubmitButton() {
 }
 
 export function IngestionClient() {
-  const [state, formAction] = useFormState(ingestAndTagContent, {
+  const [state, formAction] = useActionState(ingestAndTagContent, {
     message: '',
     data: null,
   });
