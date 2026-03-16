@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Feather, Globe, Search, Shield, UploadCloud, Wand2 } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Feather, Globe, Layers, Search, Shield, UploadCloud, Wand2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -47,6 +47,13 @@ const tools = [
     href: '/ingestion',
     icon: UploadCloud,
     imageId: 'ingestion-bg',
+  },
+  {
+    title: 'Theme Generator',
+    description: 'Rewrite your plot to perfectly align with a chosen theme.',
+    href: '/theme-generator',
+    icon: Layers,
+    imageId: 'theme-generator-bg',
   },
   {
     title: 'Orion Tech Status',

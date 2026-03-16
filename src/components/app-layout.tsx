@@ -25,6 +25,7 @@ import {
   PanelLeft,
   Shield,
   Globe,
+  Layers,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -89,6 +90,12 @@ const navItems: NavItemGroup[] = [
         href: '/ingestion',
         icon: UploadCloud,
         tooltip: 'Ingest Content',
+      },
+      {
+        title: 'Theme Generator',
+        href: '/theme-generator',
+        icon: Layers,
+        tooltip: 'AI Theme Generator',
       },
     ],
   },

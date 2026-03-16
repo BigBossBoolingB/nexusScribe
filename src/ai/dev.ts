@@ -7,3 +7,4 @@ import '@/ai/flows/character-forge-creation.ts';
 import '@/ai/flows/ai-writing-copilot-suggestions.ts';
 import '@/ai/flows/ingestion-indexing-and-tagging.ts';
 import '@/ai/flows/world-anvil-creation.ts';
+import '@/ai/flows/thematic-rewriter.ts';

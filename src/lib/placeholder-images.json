@@ -41,6 +41,12 @@
       "description": "A mystical, floating island with waterfalls and strange flora.",
       "imageUrl": "https://picsum.photos/seed/world-anvil-bg/600/400",
       "imageHint": "fantasy landscape"
+    },
+    {
+      "id": "theme-generator-bg",
+      "description": "An abstract weaving of different colored threads forming a cohesive pattern.",
+      "imageUrl": "https://picsum.photos/seed/theme-generator-bg/600/400",
+      "imageHint": "abstract pattern"
     }
   ]
 }
