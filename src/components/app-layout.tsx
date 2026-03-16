@@ -24,6 +24,7 @@ import {
   Settings,
   PanelLeft,
   Shield,
+  Globe,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -70,6 +71,12 @@ const navItems: NavItemGroup[] = [
         href: '/plot-weaver',
         icon: BrainCircuit,
         tooltip: 'Plot Weaver',
+      },
+      {
+        title: 'World Anvil',
+        href: '/world-anvil',
+        icon: Globe,
+        tooltip: 'World Anvil',
       },
       {
         title: 'Narrative Analysis',

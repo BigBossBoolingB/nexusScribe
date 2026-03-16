@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Feather, Search, Shield, UploadCloud, Wand2 } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Feather, Globe, Search, Shield, UploadCloud, Wand2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -26,6 +26,13 @@ const tools = [
     href: '/plot-weaver',
     icon: BrainCircuit,
     imageId: 'plot-weaver-bg',
+  },
+  {
+    title: 'World Anvil',
+    description: 'Forge detailed worlds, from sprawling cities to entire kingdoms.',
+    href: '/world-anvil',
+    icon: Globe,
+    imageId: 'world-anvil-bg',
   },
   {
     title: 'Narrative Analysis',

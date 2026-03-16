@@ -35,6 +35,12 @@
       "description": "Futuristic heads-up display with complex data visualizations.",
       "imageUrl": "https://picsum.photos/seed/orion-tech-bg/600/400",
       "imageHint": "futuristic HUD"
+    },
+    {
+      "id": "world-anvil-bg",
+      "description": "A mystical, floating island with waterfalls and strange flora.",
+      "imageUrl": "https://picsum.photos/seed/world-anvil-bg/600/400",
+      "imageHint": "fantasy landscape"
     }
   ]
 }
