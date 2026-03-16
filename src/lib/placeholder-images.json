@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "editor-bg",
+      "description": "A person writing in a notebook in a modern, minimalist setting.",
+      "imageUrl": "https://picsum.photos/seed/editor-bg/600/400",
+      "imageHint": "writing notebook"
+    },
+    {
+      "id": "character-forge-bg",
+      "description": "Abstract representation of faces and personalities.",
+      "imageUrl": "https://picsum.photos/seed/character-forge/600/400",
+      "imageHint": "abstract portrait"
+    },
+    {
+      "id": "plot-weaver-bg",
+      "description": "A complex network of interconnected lines and nodes.",
+      "imageUrl": "https://picsum.photos/seed/plot-weaver/600/400",
+      "imageHint": "network connection"
+    },
+    {
+      "id": "ingestion-bg",
+      "description": "A funnel or cloud absorbing different types of data icons.",
+      "imageUrl": "https://picsum.photos/seed/ingestion-bg/600/400",
+      "imageHint": "data cloud"
+    },
+    {
+      "id": "narrative-analysis-bg",
+      "description": "Magnifying glass over a book, showing intricate details.",
+      "imageUrl": "https://picsum.photos/seed/analysis-bg/600/400",
+      "imageHint": "magnifying glass"
+    }
+  ]
 }
