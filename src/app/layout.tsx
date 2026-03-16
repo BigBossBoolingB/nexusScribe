@@ -3,6 +3,7 @@ import './globals.css';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'Nexus Scribe',
@@ -30,8 +31,10 @@ export default function RootLayout({
           'min-h-screen bg-background font-sans'
         )}
       >
-        <AppLayout>{children}</AppLayout>
-        <Toaster />
+        <FirebaseClientProvider>
+          <AppLayout>{children}</AppLayout>
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );
