@@ -9,7 +9,9 @@ export default function OrionTechPage() {
             <Shield className="size-8" />
         </span>
         <div className="flex-1">
-          <h1 className="font-headline text-4xl font-bold">ORION_TECH_TRUTH_META</h1>
+          <h1 className="font-headline text-4xl font-bold text-glitch relative" data-text="ORION_TECH_TRUTH_META">
+            ORION_TECH_TRUTH_META
+          </h1>
           <p className="text-lg text-muted-foreground">
             Displaying complex system status from a JSON entity.
           </p>

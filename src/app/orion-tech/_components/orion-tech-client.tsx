@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -58,7 +59,7 @@ const orionTechData = {
 const DataField = ({ label, value }: { label: string; value: string | number }) => (
     <div className="flex justify-between text-sm">
         <p className="text-muted-foreground">{label}</p>
-        <p className="font-medium text-right">{String(value)}</p>
+        <p className="font-medium text-right font-mono">{String(value)}</p>
     </div>
 );
 
@@ -67,14 +68,39 @@ export function OrionTechClient() {
       architect, 
       timestamp, 
       operational_mode, 
-      quantum_risk_score, 
-      friction_governor, 
       memory_matrix, 
       logic_core,
       physical_infrastructure,
       active_directives,
       authentication_key
   } = orionTechData;
+
+  const [riskScore, setRiskScore] = useState(orionTechData.quantum_risk_score);
+  const [viscosity, setViscosity] = useState(orionTechData.friction_governor.global_viscosity);
+  const [showKey, setShowKey] = useState(false);
+
+  useEffect(() => {
+    const riskInterval = setInterval(() => {
+      setRiskScore(prev => {
+        const fluctuation = (Math.random() - 0.5) * 0.005;
+        const newScore = prev + fluctuation;
+        return Math.max(0.01, Math.min(0.09, newScore));
+      });
+    }, 2000);
+
+    const viscosityInterval = setInterval(() => {
+        setViscosity(prev => {
+          const fluctuation = (Math.random() - 0.5) * 0.02;
+          const newViscosity = prev + fluctuation;
+          return Math.max(0.3, Math.min(0.5, newViscosity));
+        });
+      }, 2500);
+
+    return () => {
+      clearInterval(riskInterval);
+      clearInterval(viscosityInterval);
+    };
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -87,7 +113,7 @@ export function OrionTechClient() {
                 <DataField label="Architect" value={architect} />
                 <DataField label="Timestamp" value={new Date(timestamp).toUTCString()} />
                 <DataField label="Operational Mode" value={operational_mode} />
-                <DataField label="Quantum Risk Score" value={quantum_risk_score} />
+                <DataField label="Quantum Risk Score" value={riskScore.toFixed(4)} />
             </CardContent>
         </Card>
 
@@ -98,10 +124,10 @@ export function OrionTechClient() {
                     <Gauge className="size-5 text-muted-foreground" />
                 </CardHeader>
                 <CardContent className="space-y-2 pt-4">
-                   <DataField label="Status" value={friction_governor.status} />
-                   <DataField label="Global Viscosity" value={friction_governor.global_viscosity} />
-                   <DataField label="Acceleration Mode" value={friction_governor.acceleration_mode} />
-                   <DataField label="Vanguard Sync" value={friction_governor.vanguard_sync} />
+                   <DataField label="Status" value={orionTechData.friction_governor.status} />
+                   <DataField label="Global Viscosity" value={viscosity.toFixed(3)} />
+                   <DataField label="Acceleration Mode" value={orionTechData.friction_governor.acceleration_mode} />
+                   <DataField label="Vanguard Sync" value={orionTechData.friction_governor.vanguard_sync} />
                 </CardContent>
             </Card>
              <Card>
@@ -202,7 +228,13 @@ export function OrionTechClient() {
                      <CardTitle className="flex items-center gap-2"><KeyRound className="size-5 text-primary" /> Authentication</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-sm text-muted-foreground italic">&quot;{authentication_key}&quot;</p>
+                    <p 
+                        className="text-sm text-muted-foreground italic cursor-pointer"
+                        onMouseEnter={() => setShowKey(true)}
+                        onMouseLeave={() => setShowKey(false)}
+                    >
+                        {showKey ? `"${authentication_key}"` : "[REDACTED]"}
+                    </p>
                 </CardContent>
             </Card>
         </div>
