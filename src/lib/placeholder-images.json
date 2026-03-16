@@ -29,6 +29,12 @@
       "description": "Magnifying glass over a book, showing intricate details.",
       "imageUrl": "https://picsum.photos/seed/analysis-bg/600/400",
       "imageHint": "magnifying glass"
+    },
+    {
+      "id": "orion-tech-bg",
+      "description": "Futuristic heads-up display with complex data visualizations.",
+      "imageUrl": "https://picsum.photos/seed/orion-tech-bg/600/400",
+      "imageHint": "futuristic HUD"
     }
   ]
 }

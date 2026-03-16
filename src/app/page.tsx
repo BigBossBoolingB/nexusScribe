@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Feather, Search, UploadCloud, Wand2 } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Feather, Search, Shield, UploadCloud, Wand2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -40,6 +40,13 @@ const tools = [
     href: '/ingestion',
     icon: UploadCloud,
     imageId: 'ingestion-bg',
+  },
+  {
+    title: 'Orion Tech Status',
+    description: 'Display complex system status from a JSON entity.',
+    href: '/orion-tech',
+    icon: Shield,
+    imageId: 'orion-tech-bg',
   },
 ];
 

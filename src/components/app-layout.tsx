@@ -23,6 +23,7 @@ import {
   UploadCloud,
   Settings,
   PanelLeft,
+  Shield,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -46,6 +47,12 @@ const navItems: NavItemGroup[] = [
         href: '/editor',
         icon: Feather,
         tooltip: 'Manuscript Editor',
+      },
+      {
+        title: 'Orion Tech',
+        href: '/orion-tech',
+        icon: Shield,
+        tooltip: 'Orion Tech Status',
       },
     ],
   },
