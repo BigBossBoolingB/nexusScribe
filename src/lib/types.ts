@@ -6,6 +6,7 @@ export type NavItem = {
   icon: LucideIcon;
   label?: string;
   tooltip?: string;
+  auth?: boolean; // Can be used to show/hide items based on auth state
 };
 
 export type NavItemGroup = {

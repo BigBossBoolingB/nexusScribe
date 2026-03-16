@@ -26,6 +26,9 @@ import {
   Shield,
   Globe,
   Layers,
+  LogIn,
+  LogOut,
+  Library,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -33,6 +36,16 @@ import type { NavItemGroup } from '@/lib/types';
 import { Logo } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from './ui/button';
+import { useUser, useAuth } from '@/firebase';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Skeleton } from './ui/skeleton';
 
 const navItems: NavItemGroup[] = [
   {
@@ -49,6 +62,12 @@ const navItems: NavItemGroup[] = [
         href: '/editor',
         icon: Feather,
         tooltip: 'Manuscript Editor',
+      },
+       {
+        title: 'My Collection',
+        href: '/my-collection',
+        icon: Library,
+        tooltip: 'My Saved Content',
       },
       {
         title: 'Orion Tech',
@@ -101,6 +120,57 @@ const navItems: NavItemGroup[] = [
   },
 ];
 
+function UserProfile() {
+  const { user, loading } = useUser();
+  const auth = useAuth();
+
+  if (loading) {
+    return <Skeleton className="h-8 w-full" />;
+  }
+
+  if (!user) {
+    return (
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild tooltip={{ children: 'Login', side: 'right' }}>
+          <Link href="/login">
+            <LogIn />
+            <span>Login</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <SidebarMenuButton isSubtle asChild tooltip={{ children: 'Profile', side: 'right' }}>
+          <button className="gap-2.5">
+            <Avatar className="size-7">
+              <AvatarImage src={user.photoURL ?? undefined} data-ai-hint="woman face" />
+              <AvatarFallback>{user.displayName?.charAt(0) ?? 'A'}</AvatarFallback>
+            </Avatar>
+            <span className="truncate">{user.displayName ?? 'Author User'}</span>
+          </button>
+        </SidebarMenuButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56 mb-2" side="top" align="start">
+        <DropdownMenuLabel className="font-normal">
+          <div className="flex flex-col space-y-1">
+            <p className="text-sm font-medium leading-none">{user.displayName}</p>
+            <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => auth.signOut()}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Log out</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
@@ -124,11 +194,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={pathname === item.href}
-                      tooltip={{ children: item.tooltip, side: 'right' }}
-                    >
+                    <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={{ children: item.tooltip, side: 'right' }}>
                       <Link href={item.href}>
                         <item.icon />
                         <span>{item.title}</span>
@@ -143,35 +209,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                tooltip={{ children: 'Settings', side: 'right' }}
-              >
+              <SidebarMenuButton asChild tooltip={{ children: 'Settings', side: 'right' }}>
                 <Link href="#">
                   <Settings />
                   <span>Settings</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip={{ children: 'Profile', side: 'right' }}>
-                <Link href="#" className="gap-2.5">
-                  <Avatar className="size-7">
-                    <AvatarImage src="https://picsum.photos/seed/user-avatar/100/100" data-ai-hint="woman face" />
-                    <AvatarFallback>AU</AvatarFallback>
-                  </Avatar>
-                  <span className="truncate">Author User</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            <UserProfile />
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 items-center justify-start border-b bg-background/80 px-4 backdrop-blur-sm md:hidden">
-            <SidebarTrigger>
-              <PanelLeft />
-            </SidebarTrigger>
+          <SidebarTrigger>
+            <PanelLeft />
+          </SidebarTrigger>
         </header>
         <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">{children}</main>
       </SidebarInset>
