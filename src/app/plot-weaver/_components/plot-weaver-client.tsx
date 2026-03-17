@@ -21,6 +21,7 @@ import {
     DialogTitle,
     DialogDescription,
   } from "@/components/ui/dialog";
+import { cn } from '@/lib/utils';
 
 type PlotPoint = PlotWeaverStructuringOutput['plotPoints'][0];
 
@@ -79,6 +80,38 @@ function WhatIfButton({ onClick, isLoading }: { onClick: () => void, isLoading: 
             {isLoading ? <Loader2 className="size-4 animate-spin" /> : <GitFork className="size-4" />}
         </Button>
     )
+}
+
+function PlotTimeline({ plotPoints }: { plotPoints: PlotPoint[] }) {
+    if (!plotPoints || plotPoints.length === 0) return null;
+  
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Narrative Timeline</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-8 pb-12 px-4 sm:px-8">
+          <div className="relative flex justify-between items-center w-full">
+            {/* The line */}
+            <div className="absolute top-1/2 left-0 w-full h-0.5 bg-border -translate-y-1/2"></div>
+  
+            {plotPoints.map((point, index) => (
+              <div key={index} className="group relative z-10 flex flex-col items-center">
+                <div className="size-4 bg-background border-2 border-primary rounded-full transition-transform group-hover:scale-125" />
+                <div 
+                  className={cn(
+                    "absolute left-1/2 -translate-x-1/2 w-32 text-center text-xs text-muted-foreground",
+                    index % 2 === 0 ? "bottom-full mb-2" : "top-full mt-2"
+                  )}
+                >
+                  <span className="font-semibold">{index + 1}.</span> {point.title}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
 }
 
 export function PlotWeaverClient() {
@@ -199,6 +232,11 @@ export function PlotWeaverClient() {
             </div>
             <SaveButton generationData={state.data} />
           </header>
+
+          <div className="mb-8">
+            <PlotTimeline plotPoints={plotPoints} />
+          </div>
+
           <Accordion type="single" collapsible className="w-full space-y-2" defaultValue={plotPoints[0]?.title}>
             {plotPoints.map((point, index) => (
                 <AccordionItem key={`${point.title}-${index}`} value={point.title} className="rounded-lg border bg-card px-4">
