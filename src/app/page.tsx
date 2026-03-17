@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users, GalleryHorizontal, AudioLines, BookImage } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users, GalleryHorizontal, AudioLines, BookImage, MessageSquareQuote } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -75,6 +75,13 @@ const tools = [
     href: '/book-cover',
     icon: BookImage,
     imageId: 'book-cover-bg',
+  },
+  {
+    title: 'Dialogue Doctor',
+    description: "Get expert feedback on your dialogue. Improve pacing, subtext, and character voice.",
+    href: '/dialogue-doctor',
+    icon: MessageSquareQuote,
+    imageId: 'dialogue-doctor-bg',
   },
   {
     title: 'Orion Tech Status',

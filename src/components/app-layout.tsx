@@ -32,6 +32,7 @@ import {
   GalleryHorizontal,
   AudioLines,
   BookImage,
+  MessageSquareQuote,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -118,6 +119,12 @@ const navItems: NavItemGroup[] = [
         href: '/theme-generator',
         icon: Layers,
         tooltip: 'Thematic Rewriter',
+      },
+      {
+        title: 'Dialogue Doctor',
+        href: '/dialogue-doctor',
+        icon: MessageSquareQuote,
+        tooltip: 'Dialogue Doctor',
       },
       {
         title: 'Audio Lab',

@@ -65,6 +65,12 @@
       "description": "An array of beautifully designed book covers.",
       "imageUrl": "https://picsum.photos/seed/book-cover-bg/600/400",
       "imageHint": "book covers"
+    },
+    {
+      "id": "dialogue-doctor-bg",
+      "description": "Two abstract speech bubbles interacting with each other.",
+      "imageUrl": "https://picsum.photos/seed/dialogue-doctor-bg/600/400",
+      "imageHint": "speech bubbles"
     }
   ]
 }
