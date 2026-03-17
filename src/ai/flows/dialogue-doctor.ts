@@ -15,7 +15,7 @@ const DialogueCharacterSchema = z.object({
   personality: z.string().describe('A brief description of the character\'s personality, voice, and motivations.'),
 });
 
-export const DialogueDoctorInputSchema = z.object({
+const DialogueDoctorInputSchema = z.object({
   sceneContent: z.string().describe('The full dialogue scene to be analyzed. Should include character names before their lines (e.g., "JANE: ...").'),
   characters: z.array(DialogueCharacterSchema).describe('An array of characters involved in the scene, with their personality details.'),
 });
@@ -28,7 +28,7 @@ const LineSuggestionSchema = z.object({
     justification: z.string().describe('An explanation for why the rewrite is an improvement (e.g., "Adds subtext," "More in-character," "Improves pacing").'),
 });
 
-export const DialogueDoctorOutputSchema = z.object({
+const DialogueDoctorOutputSchema = z.object({
   overallFeedback: z.string().describe("General feedback on the dialogue's strengths and weaknesses, including subtext, conflict, and character voice."),
   pacingAnalysis: z.string().describe("An analysis of the scene's rhythm and pacing, with suggestions for improvement."),
   lineSuggestions: z.array(LineSuggestionSchema).describe('Specific, line-by-line suggestions for improvement.'),
