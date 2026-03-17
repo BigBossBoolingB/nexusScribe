@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const NarrativeAnalysisFeedbackInputSchema = z.object({
@@ -52,6 +53,7 @@ export async function narrativeAnalysisFeedback(
 
 const narrativeAnalysisPrompt = ai.definePrompt({
   name: 'narrativeAnalysisPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: NarrativeAnalysisFeedbackInputSchema},
   output: {schema: NarrativeAnalysisFeedbackOutputSchema},
   prompt: `You are an expert literary analyst specializing in manuscript critique. Your task is to perform a deep structural and stylistic analysis of the provided manuscript.

@@ -11,6 +11,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 
 const IngestionIndexingAndTaggingInputSchema = z.object({
@@ -59,6 +60,7 @@ export async function ingestAndTag(
 // Define the prompt for analyzing the extracted text
 const ANALYZE_TEXT_PROMPT = ai.definePrompt({
   name: 'analyzeExtractedTextPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {
     schema: z.object({
       extractedContentText: z.string().describe('The text extracted from the input media.'),

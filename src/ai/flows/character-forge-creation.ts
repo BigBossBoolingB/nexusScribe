@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const CharacterSchema = z.object({
@@ -66,6 +67,7 @@ export async function characterForgeCreation(input: CharacterForgeCreationInput)
 
 const characterForgePrompt = ai.definePrompt({
   name: 'characterForgeCreationPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: CharacterForgeCreationInputSchema},
   output: {schema: CharacterForgeCreationOutputSchema},
   prompt: `You are an expert storyteller and character designer. Your task is to create deep, nuanced, and context-aware characters for a story.

@@ -9,6 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 
 const WhatIfScenariosInputSchema = z.object({
@@ -31,6 +32,7 @@ export async function generateWhatIfScenarios(
 
 const prompt = ai.definePrompt({
   name: 'plotWeaverWhatIfPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: { schema: WhatIfScenariosInputSchema },
   output: { schema: WhatIfScenariosOutputSchema },
   prompt: `You are an expert narrative strategist. Your task is to generate three creative "what if" scenarios for a specific plot point, considering the overall story context. These alternatives should offer interesting twists or different directions the story could take at this juncture.

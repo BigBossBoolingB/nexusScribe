@@ -9,6 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 import { z } from 'genkit';
 
 const PlotWeaverStructuringInputSchema = z.object({
@@ -20,7 +21,7 @@ const PlotWeaverStructuringInputSchema = z.object({
   storyArc: z
     .enum([
       '3-Act Structure',
-      'Hero\'s Journey',
+      "Hero's Journey",
       '6-Act Structure',
       '9-Act Structure',
     ])
@@ -54,6 +55,7 @@ export async function plotWeaverStructuring(
 
 const prompt = ai.definePrompt({
   name: 'plotWeaverStructuringPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: { schema: PlotWeaverStructuringInputSchema },
   output: { schema: PlotWeaverStructuringOutputSchema },
   prompt: `You are an expert narrative architect. Your task is to generate a structured plot outline for a story based on the provided idea and desired story arc.

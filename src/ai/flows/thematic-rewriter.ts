@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const ThematicRewriterInputSchema = z.object({
@@ -44,6 +45,7 @@ export async function thematicRewriter(
 
 const prompt = ai.definePrompt({
   name: 'thematicRewriterPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: ThematicRewriterInputSchema},
   output: {schema: ThematicRewriterOutputSchema},
   prompt: `You are a master editor and narrative strategist. Your task is to analyze a piece of writing and rewrite its plot to more strongly and effectively convey a specific theme by improving cause and effect.

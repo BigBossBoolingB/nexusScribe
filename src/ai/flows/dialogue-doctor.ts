@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const DialogueCharacterSchema = z.object({
@@ -43,6 +44,7 @@ export async function dialogueDoctor(
 
 const prompt = ai.definePrompt({
   name: 'dialogueDoctorPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: DialogueDoctorInputSchema},
   output: {schema: DialogueDoctorOutputSchema},
   prompt: `You are a master playwright and script doctor. Your task is to analyze a dialogue scene and provide actionable feedback to make it more compelling, character-driven, and effective.

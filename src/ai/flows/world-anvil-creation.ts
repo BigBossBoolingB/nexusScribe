@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const WorldAnvilCreationInputSchema = z.object({
@@ -37,6 +38,7 @@ export async function worldAnvilCreation(input: WorldAnvilCreationInput): Promis
 
 const prompt = ai.definePrompt({
   name: 'worldAnvilCreationPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: WorldAnvilCreationInputSchema},
   output: {schema: WorldAnvilCreationOutputSchema},
   prompt: `You are a master world-builder, a creator of universes for epic stories.

@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const StoryboardPanelSchema = z.object({
@@ -33,6 +34,7 @@ export async function storyboardCanvasGeneration(input: StoryboardCanvasGenerati
 
 const storyboardCanvasPrompt = ai.definePrompt({
   name: 'storyboardCanvasGenerationPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: StoryboardCanvasGenerationInputSchema},
   output: {schema: StoryboardCanvasGenerationOutputSchema},
   prompt: `You are an expert film director and storyboard artist. Your task is to take a written scene description and break it down into a sequence of visual storyboard panels.

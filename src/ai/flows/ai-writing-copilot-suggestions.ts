@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const AiWritingCopilotSuggestionsInputSchema = z.object({
@@ -66,6 +67,7 @@ export async function aiWritingCopilotSuggestions(
 
 const prompt = ai.definePrompt({
   name: 'aiWritingCopilotPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: AiWritingCopilotSuggestionsInputSchema},
   output: {schema: AiWritingCopilotSuggestionsOutputSchema},
   prompt: `You are an AI writing co-pilot for a novel writer, designed to provide real-time, context-aware suggestions, intelligent rephrasing, and dynamic plot/character assistance. Your goal is to help the writer overcome writer's block and improve their prose efficiently.
@@ -98,6 +100,7 @@ Based on the request type: "{{{requestType}}}", provide assistance. Only populat
   {{#case "rephrase"}}
     Provide 3-5 distinct rephrasing options for the 'Current Text'. Offer variations in tone, sentence structure, and vocabulary.
     Example Output: {"rephrasedOptions": ["Option 1", "Option 2"]}
+  {{/case}}
   {{#case "plot_assistance"}}
     Analyze the 'Current Text' within the 'Story Context' and offer specific plot suggestions. This could include 'what if' scenarios, ways to heighten conflict, or potential next steps in the narrative. Ask questions to help the writer explore plot directions.
     Example Output: {"plotAssistance": "Plot suggestion text."}
