@@ -4,6 +4,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users, GalleryHorizontal, AudioLines, BookImage, MessageSquareQuote, Video } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { WelcomeGuide } from './_components/welcome-guide';
 
 const tools = [
   {
@@ -107,6 +108,7 @@ export default function DashboardPage() {
         <p className="text-lg text-muted-foreground">The future of storytelling is here. What will you create today?</p>
       </header>
       <main>
+        <WelcomeGuide />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {tools.map((tool) => {
             const placeholder = PlaceHolderImages.find((p) => p.id === tool.imageId);
