@@ -16,7 +16,7 @@ const AiWritingCopilotSuggestionsInputSchema = z.object({
     .string()
     .describe('The text segment the user is currently writing or focusing on.'),
   requestType: z
-    .enum(['suggestion', 'rephrase', 'plot_assistance', 'character_assistance'])
+    .enum(['suggestion', 'rephrase', 'plot_assistance', 'character_assistance', 'summarize'])
     .describe('The type of assistance requested by the user.'),
   fullContext: z
     .string()
@@ -108,6 +108,10 @@ Based on the request type: "{{{requestType}}}", provide assistance. Only populat
   {{#case "character_assistance"}}
     Analyze the 'Current Text' within the 'Story Context' and offer specific character development suggestions. This could include exploring character motivations, reactions, dialogue improvements, or internal conflicts. Ask questions to help the writer deepen character portrayal.
     Example Output: {"characterAssistance": "Character suggestion text."}
+  {{/case}}
+  {{#case "summarize"}}
+    Provide a concise summary of the 'Current Text'. Highlight the key events, character actions, and any significant shifts in the narrative.
+    Example Output: {"plotAssistance": "Summary: [Your summary here]"}
   {{/case}}
 {{/switch}}
 
