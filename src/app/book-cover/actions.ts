@@ -1,6 +1,6 @@
 'use server';
 
-import { generateImageFromPrompt } from '@/ai/flows/text-to-image-generation';
+import { generateImageFromPrompt, type GenerateImageFromPromptOutput } from '@/ai/flows/text-to-image-generation';
 import { z } from 'zod';
 
 const GenerateCoverSchema = z.object({
@@ -9,9 +9,16 @@ const GenerateCoverSchema = z.object({
   stylePrompt: z.string().min(3, { message: 'A style prompt is required.' }),
 });
 
+// Input type for saving
+type BookCoverInput = z.infer<typeof GenerateCoverSchema>;
+
+
 export type CoverGenerationState = {
   message: string;
-  imageDataUri?: string | null;
+  data: {
+    input: BookCoverInput;
+    output: GenerateImageFromfromptOutput;
+  } | null;
   issues?: any;
 }
 
@@ -28,6 +35,7 @@ export async function generateBookCover(
   if (!validatedFields.success) {
     return {
       message: 'Invalid input for cover generation.',
+      data: null,
       issues: validatedFields.error.flatten().fieldErrors,
     };
   }
@@ -45,11 +53,15 @@ export async function generateBookCover(
     if (!result || !result.imageDataUri) {
         return {
             message: 'The AI could not generate a cover. Please try a different prompt.',
+            data: null,
         }
     }
     return {
       message: 'Cover generated successfully!',
-      imageDataUri: result.imageDataUri,
+      data: {
+        input: validatedFields.data,
+        output: result,
+      },
     };
   } catch (error) {
     console.error('Book Cover Generation Error:', error);
@@ -59,6 +71,7 @@ export async function generateBookCover(
     }
     return {
       message: errorMessage,
+      data: null,
     };
   }
 }

@@ -1,16 +1,19 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { useActionState } from 'react';
+import { useActionState, useTransition } from 'react';
 import { generateBookCover } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, Save } from 'lucide-react';
 import Image from 'next/image';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { useUser, useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { saveGeneratedContent } from '@/lib/services/collection';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -22,9 +25,42 @@ function SubmitButton() {
   );
 }
 
+function SaveButton({ generationData }: { generationData: any }) {
+    const [isPending, startTransition] = useTransition();
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+  
+    const handleSave = () => {
+      if (!user || !firestore || !generationData) return;
+      
+      startTransition(() => {
+        saveGeneratedContent(firestore, user.uid, {
+            sourceTool: 'BookCover',
+            input: generationData.input,
+            output: generationData.output,
+        });
+        toast({
+          title: 'Content Saved!',
+          description: 'Your generated book cover has been saved to your collection.',
+        });
+      });
+    };
+  
+    if (!user) return null;
+  
+    return (
+      <Button onClick={handleSave} disabled={isPending}>
+        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        Save to Collection
+      </Button>
+    );
+}
+
 export function BookCoverClient() {
   const [state, formAction] = useActionState(generateBookCover, {
     message: '',
+    data: null,
   });
 
   return (
@@ -78,14 +114,17 @@ export function BookCoverClient() {
       
       <div className="space-y-6">
          <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">Generated Cover</CardTitle>
+            <CardHeader className="flex flex-row items-start justify-between">
+                <div>
+                    <CardTitle className="font-headline">Generated Cover</CardTitle>
+                </div>
+                {state.data && <SaveButton generationData={state.data} />}
             </CardHeader>
             <CardContent>
                 <div className="aspect-[2/3] w-full rounded-lg bg-secondary flex items-center justify-center overflow-hidden border">
-                    {state.imageDataUri ? (
+                    {state.data?.output.imageDataUri ? (
                         <Image
-                            src={state.imageDataUri}
+                            src={state.data.output.imageDataUri}
                             alt="AI generated book cover"
                             width={500}
                             height={750}
@@ -98,7 +137,7 @@ export function BookCoverClient() {
                        </div>
                     )}
                 </div>
-                 {state.message && !state.imageDataUri && (
+                 {state.message && !state.data?.output.imageDataUri && (
                     <Alert variant="destructive" className="mt-4">
                         <AlertTitle>Error</AlertTitle>
                         <AlertDescription>{state.message}</AlertDescription>

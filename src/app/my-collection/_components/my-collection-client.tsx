@@ -5,7 +5,7 @@ import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, AlertTriangle, Users, BookOpen, Heart, Trash2, Layers, Sparkles, Zap, ArrowRight, Camera, Quote } from 'lucide-react';
+import { Loader2, AlertTriangle, Users, BookOpen, Heart, Trash2, Layers, Sparkles, Zap, ArrowRight, Camera, Quote, BookImage as BookImageIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +24,7 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { Separator } from '@/components/ui/separator';
+import Image from 'next/image';
 
 function CharacterForgeContent({ content }: { content: any }) {
     const firestore = useFirestore();
@@ -430,6 +431,87 @@ function StoryboardCanvasContent({ content }: { content: any }) {
     )
 }
 
+function BookCoverContent({ content }: { content: any }) {
+    const firestore = useFirestore();
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const handleDelete = () => {
+        if (!user) return;
+        deleteGeneratedContent(firestore, user.uid, content.id);
+        toast({
+            title: 'Content Deleted',
+            description: 'The book cover has been removed from your collection.',
+        })
+    }
+
+    return (
+        <Card className="flex flex-col">
+             <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <Badge variant="secondary">{content.sourceTool}</Badge>
+                        <CardTitle className="font-headline text-2xl mt-2 flex items-center gap-2">
+                            <BookImageIcon className="size-6" /> Book Cover
+                        </CardTitle>
+                        <CardDescription>
+                            Generated on {new Date(content.createdAt?.toDate()).toLocaleDateString()}
+                        </CardDescription>
+                    </div>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="size-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this item from your collection.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <div className="grid md:grid-cols-[1fr_2fr] gap-6">
+                    <div className="aspect-[2/3] w-full rounded-lg bg-secondary flex items-center justify-center overflow-hidden border">
+                        <Image
+                            src={content.output.imageDataUri}
+                            alt="AI generated book cover"
+                            width={500}
+                            height={750}
+                            className="object-contain h-full w-full"
+                        />
+                    </div>
+                    <div className="space-y-4">
+                         <div>
+                            <h3 className="font-semibold">Title</h3>
+                            <p className="text-muted-foreground">{content.input.title}</p>
+                        </div>
+                        {content.input.author && (
+                             <div>
+                                <h3 className="font-semibold">Author</h3>
+                                <p className="text-muted-foreground">{content.input.author}</p>
+                            </div>
+                        )}
+                         <div>
+                            <h3 className="font-semibold">Style Prompt</h3>
+                            <p className="text-muted-foreground italic">"{content.input.stylePrompt}"</p>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+
 export function MyCollectionClient() {
   const { user, loading: userLoading } = useUser();
   const firestore = useFirestore();
@@ -512,6 +594,8 @@ export function MyCollectionClient() {
                     return <ThematicRewriterContent key={content.id} content={content} />
                 case 'StoryboardCanvas':
                     return <StoryboardCanvasContent key={content.id} content={content} />
+                case 'BookCover':
+                    return <BookCoverContent key={content.id} content={content} />
                 default:
                     return null;
             }
