@@ -4,6 +4,7 @@ config();
 
 import '@/ai/flows/narrative-analysis-feedback.ts';
 import '@/ai/flows/plot-weaver-structuring.ts';
+import '@/ai/flows/plot-weaver-what-if.ts';
 import '@/ai/flows/character-forge-creation.ts';
 import '@/ai/flows/ai-writing-copilot-suggestions.ts';
 import '@/ai/flows/ingestion-indexing-and-tagging.ts';

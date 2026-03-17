@@ -2,18 +2,25 @@
 
 import { useFormStatus } from 'react-dom';
 import { useActionState, useState, useEffect, useTransition } from 'react';
-import { generatePlot } from '../actions';
+import { generatePlot, getWhatIfScenarios } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, ArrowUp, ArrowDown, Save } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, Save, GitFork } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { PlotWeaverStructuringOutput } from '@/ai/flows/plot-weaver-structuring';
 import { useUser, useFirestore } from '@/firebase';
 import { saveGeneratedContent } from '@/lib/services/collection';
 import { useToast } from '@/hooks/use-toast';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+  } from "@/components/ui/dialog";
 
 type PlotPoint = PlotWeaverStructuringOutput['plotPoints'][0];
 
@@ -59,6 +66,21 @@ function SaveButton({ generationData }: { generationData: any }) {
     );
   }
 
+function WhatIfButton({ onClick, isLoading }: { onClick: () => void, isLoading: boolean }) {
+    return (
+        <Button
+            variant="ghost"
+            size="icon"
+            className="size-7"
+            onClick={onClick}
+            disabled={isLoading}
+            title="Generate 'What If' scenarios"
+        >
+            {isLoading ? <Loader2 className="size-4 animate-spin" /> : <GitFork className="size-4" />}
+        </Button>
+    )
+}
+
 export function PlotWeaverClient() {
   const [state, formAction] = useActionState(generatePlot, {
     message: '',
@@ -66,6 +88,13 @@ export function PlotWeaverClient() {
   });
 
   const [plotPoints, setPlotPoints] = useState<PlotPoint[]>([]);
+
+  // State for "What If" modal
+  const [isWhatIfLoading, startWhatIfTransition] = useTransition();
+  const [whatIfModalOpen, setWhatIfModalOpen] = useState(false);
+  const [whatIfScenarios, setWhatIfScenarios] = useState<string[] | null>(null);
+  const [whatIfError, setWhatIfError] = useState<string | null>(null);
+  const [activePlotPointIndex, setActivePlotPointIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (state.data) {
@@ -85,6 +114,42 @@ export function PlotWeaverClient() {
     newPlotPoints.splice(targetIndex, 0, movedItem);
     setPlotPoints(newPlotPoints);
   };
+
+  const handleWhatIfClick = (index: number) => {
+    if (!state.data) return;
+
+    setActivePlotPointIndex(index);
+    setWhatIfModalOpen(true);
+    setWhatIfScenarios(null);
+    setWhatIfError(null);
+
+    const plotPoint = plotPoints[index];
+    
+    startWhatIfTransition(async () => {
+        const result = await getWhatIfScenarios({
+            storyContext: state.data!.input.storyIdea,
+            plotPointTitle: plotPoint.title,
+            plotPointDescription: plotPoint.description,
+        });
+
+        if (result.data) {
+            setWhatIfScenarios(result.data.scenarios);
+        } else {
+            setWhatIfError(result.message);
+        }
+    });
+  }
+
+  const handleReplacePlotPoint = (newDescription: string) => {
+    if (activePlotPointIndex === null) return;
+    
+    const newPlotPoints = [...plotPoints];
+    newPlotPoints[activePlotPointIndex].description = newDescription;
+    setPlotPoints(newPlotPoints);
+
+    setWhatIfModalOpen(false);
+    setActivePlotPointIndex(null);
+  }
 
   return (
     <div className="grid gap-12">
@@ -143,6 +208,10 @@ export function PlotWeaverClient() {
                           {index + 1}. {point.title}
                         </span>
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <WhatIfButton 
+                                isLoading={isWhatIfLoading && activePlotPointIndex === index}
+                                onClick={(e) => { e.stopPropagation(); handleWhatIfClick(index); }}
+                            />
                           <Button
                             variant="ghost"
                             size="icon"
@@ -178,6 +247,49 @@ export function PlotWeaverClient() {
           <p>{state.message}</p>
         </div>
       )}
+
+        <Dialog open={whatIfModalOpen} onOpenChange={setWhatIfModalOpen}>
+            <DialogContent className="sm:max-w-xl">
+                <DialogHeader>
+                    <DialogTitle className="font-headline text-2xl flex items-center gap-2">
+                        <GitFork className="size-6 text-primary" />
+                        What If...
+                    </DialogTitle>
+                    {activePlotPointIndex !== null && (
+                        <DialogDescription>
+                            Here are some alternative directions for the plot point: 
+                            <span className="font-semibold text-foreground ml-1">
+                                "{plotPoints[activePlotPointIndex].title}"
+                            </span>
+                        </DialogDescription>
+                    )}
+                </DialogHeader>
+                <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                    {isWhatIfLoading && (
+                        <div className="flex items-center justify-center p-8">
+                            <Loader2 className="size-8 animate-spin text-muted-foreground" />
+                        </div>
+                    )}
+                    {whatIfError && (
+                        <div className="text-destructive p-4 bg-destructive/10 rounded-md">
+                            {whatIfError}
+                        </div>
+                    )}
+                    {whatIfScenarios && (
+                        <ul className="space-y-4">
+                            {whatIfScenarios.map((scenario, i) => (
+                                <li key={i} className="p-4 border rounded-md bg-secondary/50">
+                                    <p className="text-sm text-secondary-foreground mb-3">{scenario}</p>
+                                    <Button size="sm" onClick={() => handleReplacePlotPoint(scenario)}>
+                                        Use this Scenario
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </DialogContent>
+      </Dialog>
     </div>
   );
 }
