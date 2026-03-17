@@ -17,11 +17,12 @@ export type UserDocument = {
     userId: string;
     title: string;
     content: string;
+    wordCountGoal?: number;
     createdAt?: any;
     updatedAt?: any;
 }
 
-export function createDocument(db: Firestore, userId: string, data: { title: string }) {
+export function createDocument(db: Firestore, userId: string, data: { title: string, wordCountGoal?: number }) {
   const collectionRef = collection(db, 'users', userId, 'documents');
   const dataToSave = {
     ...data,
@@ -49,7 +50,23 @@ export function updateDocumentContent(db: Firestore, userId: string, docId: stri
         content,
         updatedAt: serverTimestamp(),
     };
-    updateDoc(docRef, dataToSave, { merge: true }).catch(async (serverError) => {
+    updateDoc(docRef, dataToSave).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'update',
+            requestResourceData: dataToSave,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
+}
+
+export function updateDocumentGoal(db: Firestore, userId: string, docId: string, wordCountGoal: number) {
+    const docRef = doc(db, 'users', userId, 'documents', docId);
+    const dataToSave = {
+        wordCountGoal,
+        updatedAt: serverTimestamp(),
+    };
+    updateDoc(docRef, dataToSave).catch(async (serverError) => {
         const permissionError = new FirestorePermissionError({
             path: docRef.path,
             operation: 'update',

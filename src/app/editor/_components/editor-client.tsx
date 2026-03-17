@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle, Bold, Italic, Heading1, Heading2, Heading3, Heading4, List, ListOrdered, ClipboardPaste, Download } from 'lucide-react';
+import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle, Bold, Italic, Heading1, Heading2, Heading3, Heading4, List, ListOrdered, ClipboardPaste, Download, Target, Info, Clock, Type } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { getCopilotSuggestions } from '../actions';
@@ -17,7 +17,7 @@ import type { AiWritingCopilotSuggestionsOutput } from '@/ai/flows/ai-writing-co
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
-import { createDocument, updateDocumentContent, deleteDocument, type UserDocument } from '@/lib/services/documents';
+import { createDocument, updateDocumentContent, deleteDocument, updateDocumentGoal, type UserDocument } from '@/lib/services/documents';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -42,6 +42,8 @@ import html2canvas from 'html2canvas';
 import { Packer, Document, Paragraph, TextRun, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
 import { marked } from 'marked';
+import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
 
 
 type FormattingType = 'bold' | 'italic' | 'h1' | 'h2' | 'h3' | 'h4' | 'ul' | 'ol';
@@ -245,7 +247,21 @@ export function EditorClient() {
   const [selectedText, setSelectedText] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [wordCountGoal, setWordCountGoal] = useState<number>(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const wordCount = useMemo(() => {
+    return editorContent.trim() ? editorContent.trim().split(/\s+/).length : 0;
+  }, [editorContent]);
+
+  const readingTime = useMemo(() => {
+    return Math.ceil(wordCount / 200); // Average reading speed: 200 words per minute
+  }, [wordCount]);
+
+  const progress = useMemo(() => {
+    if (wordCountGoal <= 0) return 0;
+    return Math.min(100, (wordCount / wordCountGoal) * 100);
+  }, [wordCount, wordCountGoal]);
 
   const documentsQuery = useMemo(() => {
     if (!user) return null;
@@ -276,6 +292,7 @@ export function EditorClient() {
   const handleSelectDocument = (doc: UserDocument) => {
     setActiveDocument(doc);
     setEditorContent(doc.content || '');
+    setWordCountGoal(doc.wordCountGoal || 0);
   };
 
   const handleNewDocument = async () => {
@@ -283,12 +300,13 @@ export function EditorClient() {
     setIsCreating(true);
     try {
         const title = `Untitled Chapter ${documents ? documents.length + 1 : 1}`;
-        const newDocRef = await createDocument(firestore, user.uid, { title });
+        const newDocRef = await createDocument(firestore, user.uid, { title, wordCountGoal: 0 });
         const newDoc: UserDocument = {
             id: newDocRef.id,
             userId: user.uid,
             title: title,
             content: '',
+            wordCountGoal: 0,
             createdAt: new Date(),
             updatedAt: new Date(),
         };
@@ -307,6 +325,13 @@ export function EditorClient() {
         })
     } finally {
         setIsCreating(false);
+    }
+  };
+
+  const handleGoalChange = (newGoal: number) => {
+    setWordCountGoal(newGoal);
+    if (user && activeDocument?.id) {
+        updateDocumentGoal(firestore, user.uid, activeDocument.id, newGoal);
     }
   };
 
@@ -503,8 +528,38 @@ export function EditorClient() {
         {activeDocument && (
             <>
                 <div className="p-4 border-b rounded-t-lg bg-card flex justify-between items-center">
-                    <h3 className="font-headline text-lg font-semibold">{activeDocument.title}</h3>
+                    <div className="space-y-1">
+                        <h3 className="font-headline text-lg font-semibold">{activeDocument.title}</h3>
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1"><Type className="size-3" /> {wordCount} words</span>
+                            <span className="flex items-center gap-1"><Clock className="size-3" /> {readingTime} min read</span>
+                        </div>
+                    </div>
                     {isSaving && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Saving...</div>}
+                </div>
+                <div className="p-4 border-b bg-card space-y-4">
+                    <div className="flex items-center gap-4">
+                        <div className="flex-1 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                                <span className="flex items-center gap-1 text-muted-foreground">
+                                    <Target className="size-3" /> Chapter Goal
+                                </span>
+                                <span className="font-medium">{wordCount} / {wordCountGoal || '—'} words ({Math.round(progress)}%)</span>
+                            </div>
+                            <Progress value={progress} className="h-1.5" />
+                        </div>
+                        <div className="w-24">
+                            <Label htmlFor="goal" className="sr-only">Goal</Label>
+                            <Input
+                                id="goal"
+                                type="number"
+                                placeholder="Goal"
+                                className="h-8 text-xs"
+                                value={wordCountGoal || ''}
+                                onChange={(e) => handleGoalChange(parseInt(e.target.value) || 0)}
+                            />
+                        </div>
+                    </div>
                 </div>
                 <EditorToolbar onFormat={applyMarkdownFormat} />
                 <Textarea
@@ -539,7 +594,7 @@ export function EditorClient() {
 
 function CopilotSidebar({ selection, fullContent, disabled, onApplySuggestion }: { selection: string, fullContent: string, disabled: boolean, onApplySuggestion: (text: string) => void }) {
     const [isPending, startTransition] = useTransition();
-    const [requestType, setRequestType] = useState<'suggestion' | 'rephrase' | 'plot_assistance' | 'character_assistance'>('suggestion');
+    const [requestType, setRequestType] = useState<'suggestion' | 'rephrase' | 'plot_assistance' | 'character_assistance' | 'summarize'>('suggestion');
     const [result, setResult] = useState<AiWritingCopilotSuggestionsOutput | null>(null);
   
     const handleAction = () => {
@@ -601,6 +656,12 @@ function CopilotSidebar({ selection, fullContent, disabled, onApplySuggestion }:
                   <RadioGroupItem value="character_assistance" id="character_assistance" className="peer sr-only" />
                   <Label htmlFor="character_assistance" className="text-xs sm:text-sm flex h-full flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
                     Character
+                  </Label>
+                </div>
+                <div>
+                  <RadioGroupItem value="summarize" id="summarize" className="peer sr-only" />
+                  <Label htmlFor="summarize" className="text-xs sm:text-sm flex h-full flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                    Summarize
                   </Label>
                 </div>
               </RadioGroup>
