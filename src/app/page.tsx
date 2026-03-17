@@ -1,14 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Feather, Globe, Layers, Search, Shield, UploadCloud, Wand2 } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 const tools = [
   {
     title: 'Manuscript Editor',
-    description: 'Dive into your story with our full-featured, chapter-based editor.',
+    description: 'A dynamic authoring workspace with a live AI co-pilot sidebar to assist your writing.',
     href: '/editor',
     icon: Feather,
     imageId: 'editor-bg',
@@ -17,7 +17,7 @@ const tools = [
     title: 'Character Forge',
     description: 'Generate rich, context-aware characters with detailed backstories.',
     href: '/character-forge',
-    icon: Wand2,
+    icon: Users,
     imageId: 'character-forge-bg',
   },
   {
@@ -36,9 +36,9 @@ const tools = [
   },
   {
     title: 'Narrative Analysis',
-    description: 'Get deep structural and stylistic feedback on your manuscript.',
+    description: "AI-powered style analysis. Get constructive feedback, identify clichés, and improve your writing based on your goals.",
     href: '/narrative-analysis',
-    icon: Search,
+    icon: BookText,
     imageId: 'narrative-analysis-bg',
   },
   {
