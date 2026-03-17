@@ -113,11 +113,9 @@ export function PricingClient() {
                              <Button 
                                 className="w-full" 
                                 variant={isPro ? 'default' : 'secondary'}
-                                disabled={isPending || isCurrent || userLoading}
-                                onClick={() => handleUpgrade(tierEnum)}
+                                disabled={true}
                             >
-                                {isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-                                {isCurrent ? "Current Plan" : "Upgrade"}
+                                {isCurrent ? "Current Plan" : "Subscriptions Unavailable"}
                             </Button>
                         )}
                     </CardFooter>

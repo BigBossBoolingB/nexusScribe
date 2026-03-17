@@ -72,8 +72,6 @@ export const features: Feature[] = [
 ];
 
 export const hasAccess = (userTier: Tier | undefined, featureTiers: Tier[]): boolean => {
-    if (!userTier) return featureTiers.includes('free'); // Default to free access if user tier is not loaded
-    if (userTier === 'pro') return true; // Pro has access to everything
-    if (userTier === 'creator') return featureTiers.includes('free') || featureTiers.includes('creator');
-    return featureTiers.includes('free');
+    // NOTE: Temporarily granting access to all features until Stripe is configured.
+    return true;
 };

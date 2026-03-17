@@ -7,6 +7,8 @@ export default function PricingPage() {
         <h1 className="font-headline text-5xl font-bold">Choose Your Plan</h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Unlock more power and creativity with our premium tiers.
+          <br />
+          <span className="text-sm">(Note: Subscriptions are temporarily unavailable.)</span>
         </p>
       </header>
       <main>

@@ -266,14 +266,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip={{ children: 'Upgrade Plan', side: 'right' }}>
-                <Link href="/pricing">
-                  <Gem />
-                  <span>Upgrade</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip={{ children: 'Settings', side: 'right' }}>
                 <Link href="#">
                   <Settings />
