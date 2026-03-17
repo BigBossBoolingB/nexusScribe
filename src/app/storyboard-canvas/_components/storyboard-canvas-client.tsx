@@ -1,14 +1,17 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { useActionState } from 'react';
+import { useActionState, useTransition, useState } from 'react';
 import { generateStoryboard } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Camera, Quote, Film } from 'lucide-react';
+import { Loader2, Camera, Quote, Film, Sparkles, Image as ImageIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { generatePanelImage } from '../image-actions';
+import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -18,6 +21,60 @@ function SubmitButton() {
       Generate Storyboard
     </Button>
   );
+}
+
+function StoryboardPanelImage({ panel }: { panel: any }) {
+    const [isPending, startTransition] = useTransition();
+    const [imageDataUri, setImageDataUri] = useState<string | null>(null);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const { toast } = useToast();
+
+    const handleGenerate = (formData: FormData) => {
+        startTransition(async () => {
+            const result = await generatePanelImage({ message: '', imageDataUri: null }, formData);
+            if(result.imageDataUri) {
+                setImageDataUri(result.imageDataUri);
+                setErrorMessage(null);
+                toast({ title: 'Image generated!', description: 'An image for your panel has been created.' });
+            } else {
+                setErrorMessage(result.message);
+                toast({ variant: 'destructive', title: 'Error', description: result.message });
+            }
+        });
+    }
+
+    return (
+        <div className="mb-4 space-y-2">
+            <div className="aspect-video w-full rounded-lg bg-secondary flex items-center justify-center overflow-hidden border">
+            {imageDataUri ? (
+                <Image
+                src={imageDataUri}
+                alt={`AI generated image for panel ${panel.panelNumber}`}
+                width={600}
+                height={338}
+                className="object-cover h-full w-full"
+                />
+            ) : isPending ? (
+                <Loader2 className="size-8 animate-spin text-muted-foreground" />
+            ) : (
+                <ImageIcon className="size-12 text-muted-foreground/50" />
+            )}
+            </div>
+
+            {!imageDataUri && !isPending && (
+                <form action={handleGenerate}>
+                    <input type="hidden" name="visualDescription" value={panel.visualDescription} />
+                    <input type="hidden" name="cameraShot" value={panel.cameraShot} />
+                    <Button type="submit" className="w-full" variant="secondary" size="sm">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Generate Image
+                    </Button>
+                </form>
+            )}
+
+            {errorMessage && <p className="text-destructive text-xs mt-2 text-center">{errorMessage}</p>}
+        </div>
+    );
 }
 
 export function StoryboardCanvasClient() {
@@ -67,14 +124,17 @@ export function StoryboardCanvasClient() {
                         </Badge>
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="flex-1 space-y-4">
-                  <p className="text-sm text-muted-foreground">{panel.visualDescription}</p>
-                  {panel.dialogue && (
-                    <blockquote className="border-l-2 border-primary pl-3 italic text-sm flex items-start gap-2">
-                        <Quote className="size-4 shrink-0 text-primary/50" />
-                        <span>{panel.dialogue}</span>
-                    </blockquote>
-                  )}
+                <CardContent className="flex-1 flex flex-col pt-6">
+                  <StoryboardPanelImage panel={panel} />
+                  <div className="space-y-4">
+                    <p className="text-sm text-muted-foreground">{panel.visualDescription}</p>
+                    {panel.dialogue && (
+                      <blockquote className="border-l-2 border-primary pl-3 italic text-sm flex items-start gap-2">
+                          <Quote className="size-4 shrink-0 text-primary/50" />
+                          <span>{panel.dialogue}</span>
+                      </blockquote>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             ))}

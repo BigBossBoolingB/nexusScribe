@@ -1,5 +1,5 @@
 import { StoryboardCanvasClient } from './_components/storyboard-canvas-client';
-import { GalleryHorizontal } from 'lucide-react';
+import { GalleryHorizontal, Image } from 'lucide-react';
 
 export default function StoryboardCanvasPage() {
   return (
@@ -9,9 +9,12 @@ export default function StoryboardCanvasPage() {
             <GalleryHorizontal className="size-8" />
         </span>
         <div className="flex-1">
-          <h1 className="font-headline text-4xl font-bold">Storyboard Canvas</h1>
+          <h1 className="font-headline text-4xl font-bold flex items-center gap-3">
+            Storyboard Canvas
+            <Image className="size-8 text-muted-foreground/50" />
+          </h1>
           <p className="text-lg text-muted-foreground">
-            Visually map out your scenes. Describe the action, and the AI will generate a shot-by-shot storyboard for you.
+            Visually map out your scenes. The AI generates a shot-by-shot storyboard, and can now generate images for each panel.
           </p>
         </div>
       </header>
