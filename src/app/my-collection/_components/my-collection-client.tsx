@@ -1,0 +1,198 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useUser, useFirestore, useCollection } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Loader2, AlertTriangle, Users, BookUser, Heart, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { deleteGeneratedContent } from '@/lib/services/collection';
+import { useToast } from '@/hooks/use-toast';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+  } from "@/components/ui/alert-dialog"
+
+function CharacterForgeContent({ content }: { content: any }) {
+    const firestore = useFirestore();
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const handleDelete = () => {
+        if (!user) return;
+        deleteGeneratedContent(firestore, user.uid, content.id);
+        toast({
+            title: 'Content Deleted',
+            description: 'The item has been removed from your collection.',
+        })
+    }
+
+    return (
+        <Card className="flex flex-col">
+             <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <Badge variant="secondary">{content.sourceTool}</Badge>
+                        <CardTitle className="font-headline text-2xl mt-2">Character Set</CardTitle>
+                        <CardDescription>Generated on {new Date(content.createdAt?.toDate()).toLocaleDateString()}</CardDescription>
+                    </div>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="size-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this item from your collection.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <Accordion type="multiple" className="w-full space-y-4">
+                    {content.output.characters.map((char: any, index: number) => (
+                        <AccordionItem key={index} value={`char-${index}`} className="rounded-lg border bg-secondary/30 px-4">
+                             <AccordionTrigger className="py-4 text-lg font-headline hover:no-underline">
+                                {char.name}
+                            </AccordionTrigger>
+                            <AccordionContent className="pb-4">
+                               <div className="flex flex-col gap-4">
+                                <p className="text-muted-foreground text-sm">{char.description}</p>
+                                <div className="space-y-1">
+                                    <h4 className="font-semibold text-sm">Personality Traits</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {char.personalityTraits.map((trait: string, i: number) => <Badge key={i} variant="outline">{trait}</Badge>)}
+                                    </div>
+                                  </div>
+                                  <div className="prose prose-sm dark:prose-invert">
+                                    <h4 className="font-semibold text-sm">Backstory</h4>
+                                    <p>{char.backstory}</p>
+                                  </div>
+                                  {char.relationships && char.relationships.length > 0 && (
+                                     <div>
+                                        <h4 className="font-semibold text-sm mb-2">Relationships</h4>
+                                        <ul className="space-y-3">
+                                            {char.relationships.map((rel: any, i: number) => (
+                                                <li key={i} className="flex items-start gap-3">
+                                                    <Heart className="size-4 mt-1 shrink-0 text-primary" />
+                                                    <div>
+                                                        <p className="font-semibold text-sm">{rel.targetCharacterName} <span className="text-xs font-normal text-muted-foreground">({rel.relationshipType})</span></p>
+                                                        <p className="text-xs text-muted-foreground">{rel.dynamic}</p>
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                     </div>
+                                  )}
+                               </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
+            </CardContent>
+        </Card>
+    )
+}
+
+
+export function MyCollectionClient() {
+  const { user, loading: userLoading } = useUser();
+  const firestore = useFirestore();
+
+  const contentQuery = useMemo(() => {
+    if (!user) return null;
+    return query(collection(firestore, 'users', user.uid, 'generatedContent'), orderBy('createdAt', 'desc'));
+  }, [user, firestore]);
+
+  const { data: contents, loading: contentsLoading, error } = useCollection(contentQuery);
+
+  if (userLoading) {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Skeleton className="h-64" />
+            <Skeleton className="h-64" />
+            <Skeleton className="h-64" />
+        </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
+        <h3 className="text-xl font-semibold">Login to View Your Collection</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You need to be signed in to save and view your generated content.
+        </p>
+        <Button asChild className="mt-4">
+          <Link href="/login">Login</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  if (contentsLoading) {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Skeleton className="h-64" />
+            <Skeleton className="h-64" />
+            <Skeleton className="h-64" />
+        </div>
+    )
+  }
+
+  if (error) {
+    return (
+        <div className="flex items-center justify-center rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+             <AlertTriangle className="mr-2 size-4" />
+             <p>Error fetching your collection: {error.message}</p>
+        </div>
+    )
+  }
+
+  if (contents && contents.length === 0) {
+    return (
+        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
+            <h3 className="text-xl font-semibold">Your Collection is Empty</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Start creating content with the AI tools to build your collection.
+            </p>
+            <Button asChild className="mt-4" variant="outline">
+              <Link href="/">Explore Tools</Link>
+            </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-6">
+        {contents?.map((content) => {
+            switch(content.sourceTool) {
+                case 'CharacterForge':
+                    return <CharacterForgeContent key={content.id} content={content} />
+                default:
+                    return null;
+            }
+        })}
+    </div>
+  );
+}

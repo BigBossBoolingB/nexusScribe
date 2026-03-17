@@ -1,16 +1,19 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { useActionState } from 'react';
+import { useActionState, useTransition } from 'react';
 import { generateCharacters } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Users, Heart, BookUser } from 'lucide-react';
+import { Loader2, Users, Heart, BookUser, Save } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
+import { useUser, useFirestore } from '@/firebase';
+import { saveGeneratedContent } from '@/lib/services/collection';
+import { useToast } from '@/hooks/use-toast';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -21,6 +24,38 @@ function SubmitButton() {
     </Button>
   );
 }
+
+function SaveButton({ generationData }: { generationData: any }) {
+    const [isPending, startTransition] = useTransition();
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+  
+    const handleSave = () => {
+      if (!user || !firestore || !generationData) return;
+      
+      startTransition(() => {
+        saveGeneratedContent(firestore, user.uid, {
+            sourceTool: 'CharacterForge',
+            input: generationData.input,
+            output: generationData.output,
+        });
+        toast({
+          title: 'Content Saved!',
+          description: 'Your generated characters have been saved to your collection.',
+        });
+      });
+    };
+  
+    if (!user) return null;
+  
+    return (
+      <Button onClick={handleSave} disabled={isPending}>
+        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        Save to Collection
+      </Button>
+    );
+  }
 
 export function CharacterForgeClient() {
   const [state, formAction] = useActionState(generateCharacters, {
@@ -78,9 +113,12 @@ export function CharacterForgeClient() {
 
       {state.data && (
         <section>
-          <h2 className="font-headline text-3xl font-bold mb-6">Generated Characters</h2>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="font-headline text-3xl font-bold">Generated Characters</h2>
+            <SaveButton generationData={state.data} />
+          </div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {state.data.characters.map((char, index) => (
+            {state.data.output.characters.map((char, index) => (
               <Card key={index} className="flex flex-col">
                 <CardHeader>
                   <CardTitle className="font-headline text-2xl">{char.name}</CardTitle>

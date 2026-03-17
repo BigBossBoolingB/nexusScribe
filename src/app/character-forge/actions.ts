@@ -11,7 +11,10 @@ const CharacterForgeCreationInputSchema = z.object({
 
 export type FormState = {
   message: string;
-  data: CharacterForgeCreationOutput | null;
+  data: {
+    input: CharacterForgeCreationInput;
+    output: CharacterForgeCreationOutput;
+  } | null;
   issues?: Record<string, string[] | undefined> | undefined;
 };
 
@@ -34,7 +37,7 @@ export async function generateCharacters(
   }
 
   try {
-    const result = await characterForgeCreation(validatedFields.data as CharacterForgeCreationInput);
+    const result = await characterForgeCreation(validatedFields.data);
     if (!result || !result.characters || result.characters.length === 0) {
         return {
             message: 'The AI could not generate characters based on your input. Please try again with a more descriptive context.',
@@ -43,7 +46,10 @@ export async function generateCharacters(
     }
     return {
       message: 'Characters generated successfully!',
-      data: result,
+      data: {
+        input: validatedFields.data,
+        output: result
+      },
     };
   } catch (error) {
     console.error('Character Forge Error:', error);
