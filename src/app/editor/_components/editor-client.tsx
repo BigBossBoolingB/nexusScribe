@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useEffect, useMemo, useCallback } from 'react';
+import { useState, useTransition, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Accordion,
   AccordionContent,
@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle } from 'lucide-react';
+import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle, Bold, Italic, Heading1, Heading2, Heading3, Heading4, List, ListOrdered } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { getCopilotSuggestions } from '../actions';
@@ -32,6 +32,39 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 
+type FormattingType = 'bold' | 'italic' | 'h1' | 'h2' | 'h3' | 'h4' | 'ul' | 'ol';
+
+function EditorToolbar({ onFormat }: { onFormat: (format: FormattingType) => void }) {
+    return (
+        <div className="flex items-center gap-1 p-2 border-b border-x rounded-t-lg bg-card">
+            <Button variant="ghost" size="icon" onClick={() => onFormat('bold')} title="Bold">
+                <Bold className="size-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onFormat('italic')} title="Italic">
+                <Italic className="size-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onFormat('h1')} title="Heading 1">
+                <Heading1 className="size-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onFormat('h2')} title="Heading 2">
+                <Heading2 className="size-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onFormat('h3')} title="Heading 3">
+                <Heading3 className="size-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onFormat('h4')} title="Heading 4">
+                <Heading4 className="size-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onFormat('ul')} title="Bulleted List">
+                <List className="size-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => onFormat('ol')} title="Numbered List">
+                <ListOrdered className="size-4" />
+            </Button>
+        </div>
+    );
+}
+
 export function EditorClient() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -41,6 +74,7 @@ export function EditorClient() {
   const [editorContent, setEditorContent] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const documentsQuery = useMemo(() => {
     if (!user) return null;
@@ -68,7 +102,6 @@ export function EditorClient() {
     };
   }, [editorContent, activeDocument, user, firestore]);
 
-
   const handleSelectDocument = (doc: UserDocument) => {
     setActiveDocument(doc);
     setEditorContent(doc.content || '');
@@ -79,8 +112,6 @@ export function EditorClient() {
     setIsCreating(true);
     try {
         const newDocRef = await createDocument(firestore, user.uid, { title: 'New Chapter' });
-        // The useCollection hook will automatically pick up the new document.
-        // We could optionally select it immediately.
         toast({
             title: "Chapter created",
             description: "A new chapter has been added to your manuscript."
@@ -111,6 +142,73 @@ export function EditorClient() {
         description: "The chapter has been removed from your manuscript."
     })
   }
+
+  const applyMarkdownFormat = useCallback((format: FormattingType) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = editorContent.substring(start, end);
+
+    let newContent = '';
+    let newCursorStart = start;
+    let newCursorEnd = end;
+
+    if (['bold', 'italic'].includes(format)) {
+        const marker = format === 'bold' ? '**' : '_';
+        newContent =
+            editorContent.substring(0, start) +
+            marker +
+            selectedText +
+            marker +
+            editorContent.substring(end);
+        newCursorStart = start + marker.length;
+        newCursorEnd = end + marker.length;
+    } else {
+        let lineStart = start;
+        while (lineStart > 0 && editorContent[lineStart - 1] !== '\n') {
+            lineStart--;
+        }
+        
+        const lineContent = editorContent.substring(lineStart, end);
+        
+        let prefix = '';
+        switch(format) {
+            case 'h1': prefix = '# '; break;
+            case 'h2': prefix = '## '; break;
+            case 'h3': prefix = '### '; break;
+            case 'h4': prefix = '#### '; break;
+            case 'ul': prefix = '- '; break;
+            case 'ol': prefix = '1. '; break;
+        }
+
+        const currentPrefixMatch = lineContent.match(/^(#+\s|-\s|\d+\.\s)/);
+        const currentPrefix = currentPrefixMatch ? currentPrefixMatch[0] : '';
+        
+        let finalLine;
+
+        if (currentPrefix === prefix) { // Toggle off
+            finalLine = lineContent.substring(currentPrefix.length);
+            newContent = editorContent.substring(0, lineStart) + finalLine + editorContent.substring(end);
+            newCursorStart = start - currentPrefix.length;
+            newCursorEnd = end - currentPrefix.length;
+        } else { // Toggle on or switch
+            const textWithoutPrefix = lineContent.substring(currentPrefix.length);
+            finalLine = prefix + textWithoutPrefix;
+            newContent = editorContent.substring(0, lineStart) + finalLine + editorContent.substring(end);
+            newCursorStart = start - currentPrefix.length + prefix.length;
+            newCursorEnd = end - currentPrefix.length + prefix.length;
+        }
+    }
+
+    setEditorContent(newContent);
+
+    setTimeout(() => {
+        textarea.focus();
+        textarea.setSelectionRange(newCursorStart, newCursorEnd);
+    }, 0);
+  }, [editorContent]);
 
   return (
     <div className="grid h-full flex-1 grid-cols-1 md:grid-cols-[280px_1fr_350px] lg:grid-cols-[320px_1fr_400px] gap-6">
@@ -191,12 +289,14 @@ export function EditorClient() {
                     <h3 className="font-headline text-lg font-semibold">{activeDocument.title}</h3>
                     {isSaving && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Saving...</div>}
                 </div>
+                <EditorToolbar onFormat={applyMarkdownFormat} />
                 <Textarea
-                key={activeDocument.id}
-                value={editorContent}
-                onChange={(e) => setEditorContent(e.target.value)}
-                className="flex-1 resize-none rounded-b-lg rounded-t-none border-t-0 text-base leading-relaxed p-6"
-                placeholder="Your story begins here..."
+                    ref={textareaRef}
+                    key={activeDocument.id}
+                    value={editorContent}
+                    onChange={(e) => setEditorContent(e.target.value)}
+                    className="flex-1 resize-none rounded-b-lg rounded-t-none border-t-0 text-base leading-relaxed p-6"
+                    placeholder="Your story begins here..."
                 />
             </>
         )}
