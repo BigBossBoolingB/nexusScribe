@@ -282,10 +282,22 @@ export function EditorClient() {
     if (!user || !firestore) return;
     setIsCreating(true);
     try {
-        const newDocRef = await createDocument(firestore, user.uid, { title: 'New Chapter' });
+        const title = `Untitled Chapter ${documents ? documents.length + 1 : 1}`;
+        const newDocRef = await createDocument(firestore, user.uid, { title });
+        const newDoc: UserDocument = {
+            id: newDocRef.id,
+            userId: user.uid,
+            title: title,
+            content: '',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        };
+
+        handleSelectDocument(newDoc);
+        
         toast({
             title: "Chapter created",
-            description: "A new chapter has been added to your manuscript."
+            description: `"${title}" has been added and is ready for editing.`
         });
     } catch(e) {
         toast({
@@ -645,3 +657,5 @@ function CopilotSidebar({ selection, fullContent, disabled, onApplySuggestion }:
       </Card>
     );
   }
+
+    
