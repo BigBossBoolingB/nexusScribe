@@ -1,16 +1,19 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { useActionState, useState, useEffect } from 'react';
+import { useActionState, useState, useEffect, useTransition } from 'react';
 import { generatePlot } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown, Save } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { PlotWeaverStructuringOutput } from '@/ai/flows/plot-weaver-structuring';
+import { useUser, useFirestore } from '@/firebase';
+import { saveGeneratedContent } from '@/lib/services/collection';
+import { useToast } from '@/hooks/use-toast';
 
 type PlotPoint = PlotWeaverStructuringOutput['plotPoints'][0];
 
@@ -24,6 +27,38 @@ function SubmitButton() {
   );
 }
 
+function SaveButton({ generationData }: { generationData: any }) {
+    const [isPending, startTransition] = useTransition();
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+  
+    const handleSave = () => {
+      if (!user || !firestore || !generationData) return;
+      
+      startTransition(() => {
+        saveGeneratedContent(firestore, user.uid, {
+            sourceTool: 'PlotWeaver',
+            input: generationData.input,
+            output: generationData.output,
+        });
+        toast({
+          title: 'Content Saved!',
+          description: 'Your generated plot has been saved to your collection.',
+        });
+      });
+    };
+  
+    if (!user) return null;
+  
+    return (
+      <Button onClick={handleSave} disabled={isPending}>
+        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        Save to Collection
+      </Button>
+    );
+  }
+
 export function PlotWeaverClient() {
   const [state, formAction] = useActionState(generatePlot, {
     message: '',
@@ -34,7 +69,7 @@ export function PlotWeaverClient() {
 
   useEffect(() => {
     if (state.data) {
-      setPlotPoints(state.data.plotPoints);
+      setPlotPoints(state.data.output.plotPoints);
     }
   }, [state.data]);
 
@@ -92,9 +127,12 @@ export function PlotWeaverClient() {
 
       {state.data && plotPoints.length > 0 && (
         <section>
-          <header className="mb-6 space-y-2">
-            <h2 className="font-headline text-3xl font-bold">{state.data.title}</h2>
-            <p className="text-muted-foreground">{state.data.summary}</p>
+          <header className="mb-6 space-y-2 flex justify-between items-start">
+            <div>
+              <h2 className="font-headline text-3xl font-bold">{state.data.output.title}</h2>
+              <p className="text-muted-foreground max-w-2xl">{state.data.output.summary}</p>
+            </div>
+            <SaveButton generationData={state.data} />
           </header>
           <Accordion type="single" collapsible className="w-full space-y-2" defaultValue={plotPoints[0]?.title}>
             {plotPoints.map((point, index) => (

@@ -10,7 +10,10 @@ const PlotWeaverInputSchema = z.object({
 
 export type FormState = {
   message: string;
-  data: PlotWeaverStructuringOutput | null;
+  data: {
+    input: PlotWeaverStructuringInput;
+    output: PlotWeaverStructuringOutput;
+  } | null;
   issues?: Record<string, string[] | undefined> | undefined;
 };
 
@@ -41,7 +44,10 @@ export async function generatePlot(
     }
     return {
       message: 'Plot generated successfully!',
-      data: result,
+      data: {
+        input: validatedFields.data as PlotWeaverStructuringInput,
+        output: result,
+      },
     };
   } catch (error) {
     console.error('Plot Weaver Error:', error);

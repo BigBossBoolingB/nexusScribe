@@ -11,12 +11,21 @@ import {
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import type { CharacterForgeCreationInput, CharacterForgeCreationOutput } from '@/ai/flows/character-forge-creation';
+import type { PlotWeaverStructuringInput, PlotWeaverStructuringOutput } from '@/ai/flows/plot-weaver-structuring';
 
-type GeneratedContent = {
+type CharacterForgeContent = {
     sourceTool: 'CharacterForge';
     input: CharacterForgeCreationInput;
     output: CharacterForgeCreationOutput;
 };
+
+type PlotWeaverContent = {
+    sourceTool: 'PlotWeaver';
+    input: PlotWeaverStructuringInput;
+    output: PlotWeaverStructuringOutput;
+};
+
+type GeneratedContent = CharacterForgeContent | PlotWeaverContent;
 
 export function saveGeneratedContent(db: Firestore, userId: string, content: GeneratedContent) {
   const collectionRef = collection(db, 'users', userId, 'generatedContent');

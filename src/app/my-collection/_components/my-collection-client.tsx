@@ -114,6 +114,68 @@ function CharacterForgeContent({ content }: { content: any }) {
     )
 }
 
+function PlotWeaverContent({ content }: { content: any }) {
+    const firestore = useFirestore();
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const handleDelete = () => {
+        if (!user) return;
+        deleteGeneratedContent(firestore, user.uid, content.id);
+        toast({
+            title: 'Content Deleted',
+            description: 'The item has been removed from your collection.',
+        })
+    }
+
+    return (
+        <Card className="flex flex-col">
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <Badge variant="secondary">{content.sourceTool}</Badge>
+                        <CardTitle className="font-headline text-2xl mt-2">{content.output.title}</CardTitle>
+                        <CardDescription>Generated on {new Date(content.createdAt?.toDate()).toLocaleDateString()}</CardDescription>
+                    </div>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="size-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this item from your collection.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <p className="text-sm text-muted-foreground mb-4">{content.output.summary}</p>
+                 <Accordion type="single" collapsible className="w-full space-y-2">
+                    {content.output.plotPoints.map((point: any, index: number) => (
+                        <AccordionItem key={index} value={point.title} className="rounded-lg border bg-secondary/30 px-4">
+                            <AccordionTrigger className="py-4 text-left font-headline text-base hover:no-underline">
+                                {index + 1}. {point.title}
+                            </AccordionTrigger>
+                            <AccordionContent className="prose prose-sm dark:prose-invert pb-4">
+                                {point.description}
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
+            </CardContent>
+        </Card>
+    );
+}
 
 export function MyCollectionClient() {
   const { user, loading: userLoading } = useUser();
@@ -189,6 +251,8 @@ export function MyCollectionClient() {
             switch(content.sourceTool) {
                 case 'CharacterForge':
                     return <CharacterForgeContent key={content.id} content={content} />
+                case 'PlotWeaver':
+                    return <PlotWeaverContent key={content.id} content={content} />
                 default:
                     return null;
             }
