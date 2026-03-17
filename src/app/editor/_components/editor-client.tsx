@@ -231,7 +231,11 @@ export function EditorClient() {
     return query(collection(firestore, 'users', user.uid, 'documents'), orderBy('createdAt', 'asc'));
   }, [user, firestore]);
 
-  const { data: documents, loading: docsLoading, error: docsError } = useCollection(documentsQuery);
+  const { data: documentsData, loading: docsLoading, error: docsError } = useCollection(documentsQuery);
+
+  const documents = useMemo(() => {
+    return (documentsData as UserDocument[]) || null;
+  }, [documentsData]);
 
   // Debounce logic
   useEffect(() => {
