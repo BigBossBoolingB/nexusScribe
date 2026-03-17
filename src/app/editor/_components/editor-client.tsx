@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect, useMemo, useCallback } from 'react';
 import {
   Accordion,
   AccordionContent,
@@ -9,101 +9,219 @@ import {
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Book, FileText, Loader2, Sparkles } from 'lucide-react';
+import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { getCopilotSuggestions } from '../actions';
 import type { AiWritingCopilotSuggestionsOutput } from '@/ai/flows/ai-writing-copilot-suggestions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-const manuscript = {
-  title: 'The Crimson Cipher',
-  chapters: [
-    {
-      title: 'Chapter 1: The Midnight Courier',
-      scenes: ['Scene 1: A Shadow in the Alley', 'Scene 2: The Mysterious Package'],
-    },
-    {
-      title: 'Chapter 2: The Scholar\'s Secret',
-      scenes: ['Scene 3: An Ancient Library', 'Scene 4: The Coded Message'],
-    },
-    {
-      title: 'Chapter 3: City of Whispers',
-      scenes: ['Scene 5: The informant', 'Scene 6: A Narrow Escape'],
-    },
-  ],
-};
+import { useUser, useFirestore, useCollection } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { createDocument, updateDocumentContent, deleteDocument, type UserDocument } from '@/lib/services/documents';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+  } from "@/components/ui/alert-dialog"
 
 export function EditorClient() {
-    const [activeScene, setActiveScene] = useState('Scene 1: A Shadow in the Alley');
-    const [editorContent, setEditorContent] = useState(
-        "The rain fell in slick, oily sheets, plastering loose refuse to the cobblestones of the narrow alley. A lone figure, huddled in a rain-soaked cloak, pressed against the cold brick, his breath misting in the frigid air. He was waiting. The package in his satchel felt heavier than it should, a dense, leaden weight against his hip. A flicker of movement at the alley's end drew his attention. A shadow detached itself from the deeper darkness, taking the form of a man. This was it."
-      );
-  
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const [activeDocument, setActiveDocument] = useState<UserDocument | null>(null);
+  const [editorContent, setEditorContent] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+
+  const documentsQuery = useMemo(() => {
+    if (!user) return null;
+    return query(collection(firestore, 'users', user.uid, 'documents'), orderBy('createdAt', 'asc'));
+  }, [user, firestore]);
+
+  const { data: documents, loading: docsLoading, error: docsError } = useCollection(documentsQuery);
+
+  // Debounce logic
+  useEffect(() => {
+    if (!activeDocument || editorContent === activeDocument.content) {
+      return;
+    }
+    
+    setIsSaving(true);
+    const handler = setTimeout(() => {
+      if (user && activeDocument.id) {
+        updateDocumentContent(firestore, user.uid, activeDocument.id, editorContent);
+        setIsSaving(false);
+      }
+    }, 1500);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [editorContent, activeDocument, user, firestore]);
+
+
+  const handleSelectDocument = (doc: UserDocument) => {
+    setActiveDocument(doc);
+    setEditorContent(doc.content || '');
+  };
+
+  const handleNewDocument = async () => {
+    if (!user || !firestore) return;
+    setIsCreating(true);
+    try {
+        const newDocRef = await createDocument(firestore, user.uid, { title: 'New Chapter' });
+        // The useCollection hook will automatically pick up the new document.
+        // We could optionally select it immediately.
+        toast({
+            title: "Chapter created",
+            description: "A new chapter has been added to your manuscript."
+        });
+    } catch(e) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not create a new chapter."
+        })
+    } finally {
+        setIsCreating(false);
+    }
+  };
+
+  const handleDeleteDocument = (docId: string) => {
+    if (!user || !firestore) return;
+
+    deleteDocument(firestore, user.uid, docId);
+
+    if (activeDocument?.id === docId) {
+        setActiveDocument(null);
+        setEditorContent('');
+    }
+
+    toast({
+        title: "Chapter Deleted",
+        description: "The chapter has been removed from your manuscript."
+    })
+  }
+
   return (
     <div className="grid h-full flex-1 grid-cols-1 md:grid-cols-[280px_1fr_350px] lg:grid-cols-[320px_1fr_400px] gap-6">
       <div className="flex flex-col rounded-lg border bg-card text-card-foreground">
-        <div className="p-4 border-b">
+        <div className="p-4 border-b flex justify-between items-center">
             <h2 className="font-headline text-xl font-semibold flex items-center gap-2">
                 <Book className="size-5" />
                 Manuscript
             </h2>
+            <Button variant="ghost" size="sm" onClick={handleNewDocument} disabled={isCreating || !user}>
+                {isCreating ? <Loader2 className="size-4 animate-spin" /> : <PlusCircle className="size-4" />}
+            </Button>
         </div>
         <div className="flex-1 overflow-auto p-2">
-            <Accordion type="multiple" defaultValue={['Chapter 1: The Midnight Courier']} className="w-full">
-            {manuscript.chapters.map((chapter) => (
-                <AccordionItem key={chapter.title} value={chapter.title}>
-                <AccordionTrigger className="text-base px-2 hover:bg-accent/50 rounded-md">
-                    {chapter.title}
-                </AccordionTrigger>
-                <AccordionContent>
-                    <ul className="pl-4 pt-2">
-                    {chapter.scenes.map((scene) => (
-                        <li key={scene}>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className={`w-full justify-start gap-2 ${
-                            activeScene === scene ? 'bg-primary/10 text-primary' : ''
-                            }`}
-                            onClick={() => setActiveScene(scene)}
-                        >
-                            <FileText className="size-4" />
-                            {scene}
-                        </Button>
-                        </li>
+            {docsLoading && (
+                <div className="space-y-2 p-2">
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-4/5" />
+                </div>
+            )}
+            {!docsLoading && documents && documents.length > 0 && (
+                 <div className="space-y-1">
+                    {documents.map((doc) => (
+                        <div key={doc.id} className="group flex items-center pr-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className={`w-full justify-start gap-2 ${
+                                activeDocument?.id === doc.id ? 'bg-primary/10 text-primary' : ''
+                                }`}
+                                onClick={() => handleSelectDocument(doc as UserDocument)}
+                            >
+                                <FileText className="size-4" />
+                                <span className="flex-1 truncate">{doc.title}</span>
+                            </Button>
+                             <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="size-7 shrink-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
+                                        <Trash2 className="size-4" />
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete the chapter "{doc.title}".
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteDocument(doc.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
                     ))}
-                    </ul>
-                </AccordionContent>
-                </AccordionItem>
-            ))}
-            </Accordion>
+                </div>
+            )}
+            {!docsLoading && documents?.length === 0 && (
+                <div className="text-center p-8 text-sm text-muted-foreground">
+                    <p>Your manuscript is empty.</p>
+                    <p>Start by creating a new chapter.</p>
+                </div>
+            )}
+            {docsError && (
+                 <div className="p-4 text-sm text-destructive flex items-center gap-2">
+                    <AlertTriangle className="size-4 shrink-0" />
+                    <p>Error loading manuscript.</p>
+                </div>
+            )}
         </div>
       </div>
       <div className="relative flex flex-col">
-        <div className="p-4 border-b rounded-t-lg bg-card">
-            <h3 className="font-headline text-lg font-semibold">{activeScene}</h3>
-        </div>
-        <Textarea
-          value={editorContent}
-          onChange={(e) => setEditorContent(e.target.value)}
-          className="flex-1 resize-none rounded-b-lg rounded-t-none border-t-0 text-base leading-relaxed p-6"
-          placeholder="Your story begins here..."
-        />
+        {activeDocument && (
+            <>
+                <div className="p-4 border-b rounded-t-lg bg-card flex justify-between items-center">
+                    <h3 className="font-headline text-lg font-semibold">{activeDocument.title}</h3>
+                    {isSaving && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Saving...</div>}
+                </div>
+                <Textarea
+                key={activeDocument.id}
+                value={editorContent}
+                onChange={(e) => setEditorContent(e.target.value)}
+                className="flex-1 resize-none rounded-b-lg rounded-t-none border-t-0 text-base leading-relaxed p-6"
+                placeholder="Your story begins here..."
+                />
+            </>
+        )}
+        {!activeDocument && (
+            <div className="flex flex-col items-center justify-center h-full rounded-lg border-2 border-dashed bg-card/50">
+                <Pilcrow className="size-16 text-muted-foreground/50" />
+                <h3 className="mt-4 text-xl font-semibold">Select a chapter</h3>
+                <p className="mt-1 text-muted-foreground">Or create a new one to start writing.</p>
+            </div>
+        )}
       </div>
-      <CopilotSidebar currentText={editorContent} />
+      <CopilotSidebar currentText={editorContent} disabled={!activeDocument} />
     </div>
   );
 }
 
 
-function CopilotSidebar({ currentText }: { currentText: string }) {
+function CopilotSidebar({ currentText, disabled }: { currentText: string, disabled: boolean }) {
     const [isPending, startTransition] = useTransition();
     const [requestType, setRequestType] = useState<'suggestion' | 'rephrase' | 'plot_assistance' | 'character_assistance'>('suggestion');
     const [result, setResult] = useState<AiWritingCopilotSuggestionsOutput | null>(null);
   
     const handleAction = () => {
       startTransition(async () => {
+        setResult(null);
         const res = await getCopilotSuggestions({ currentText, requestType });
         if (res) {
           setResult(res);
@@ -128,6 +246,7 @@ function CopilotSidebar({ currentText }: { currentText: string }) {
                     setResult(null); // Clear results when changing type
                 }}
                 className="grid grid-cols-2 gap-2"
+                disabled={disabled}
               >
                 <div>
                   <RadioGroupItem value="suggestion" id="suggestion" className="peer sr-only" />
@@ -155,7 +274,7 @@ function CopilotSidebar({ currentText }: { currentText: string }) {
                 </div>
               </RadioGroup>
             </div>
-            <Button onClick={handleAction} disabled={isPending} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button onClick={handleAction} disabled={isPending || disabled} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
               {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 size-4" />}
               Get Suggestions
             </Button>
