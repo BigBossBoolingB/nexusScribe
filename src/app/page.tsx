@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users, GalleryHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -54,6 +54,13 @@ const tools = [
     href: '/theme-generator',
     icon: Layers,
     imageId: 'theme-generator-bg',
+  },
+  {
+    title: 'Storyboard Canvas',
+    description: 'Visually map out your scenes. The AI generates a shot-by-shot storyboard from your description.',
+    href: '/storyboard-canvas',
+    icon: GalleryHorizontal,
+    imageId: 'storyboard-canvas-bg',
   },
   {
     title: 'Orion Tech Status',

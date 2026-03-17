@@ -47,6 +47,12 @@
       "description": "An abstract weaving of different colored threads forming a cohesive pattern.",
       "imageUrl": "https://picsum.photos/seed/theme-generator-bg/600/400",
       "imageHint": "abstract pattern"
+    },
+    {
+      "id": "storyboard-canvas-bg",
+      "description": "A sequence of comic-book like panels showing a story.",
+      "imageUrl": "https://picsum.photos/seed/storyboard-canvas-bg/600/400",
+      "imageHint": "storyboard sequence"
     }
   ]
 }

@@ -29,6 +29,7 @@ import {
   LogIn,
   LogOut,
   Library,
+  GalleryHorizontal,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -115,6 +116,12 @@ const navItems: NavItemGroup[] = [
         href: '/theme-generator',
         icon: Layers,
         tooltip: 'Thematic Rewriter',
+      },
+      {
+        title: 'Storyboard Canvas',
+        href: '/storyboard-canvas',
+        icon: GalleryHorizontal,
+        tooltip: 'Storyboard Canvas',
       },
     ],
   },
