@@ -135,6 +135,7 @@ export function StoryboardCanvasClient() {
                 required
                 rows={8}
               />
+              {state.issues?.sceneDescription && <p className="text-sm text-destructive mt-2">{state.issues.sceneDescription[0]}</p>}
             </div>
           </CardContent>
         </Card>

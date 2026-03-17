@@ -82,6 +82,7 @@ export function ThemeGeneratorClient() {
                 required
                 rows={10}
               />
+              {state.issues?.storyContent && <p className="text-sm text-destructive mt-2">{state.issues.storyContent[0]}</p>}
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="grid gap-2">
@@ -92,6 +93,7 @@ export function ThemeGeneratorClient() {
                     placeholder="e.g., Redemption, The price of power"
                     required
                 />
+                {state.issues?.desiredTheme && <p className="text-sm text-destructive mt-2">{state.issues.desiredTheme[0]}</p>}
                 </div>
                  <div className="grid gap-2">
                     <Label htmlFor="authorStyle">Author Style (Optional)</Label>

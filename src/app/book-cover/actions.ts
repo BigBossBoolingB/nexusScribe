@@ -17,7 +17,7 @@ export type CoverGenerationState = {
   message: string;
   data: {
     input: BookCoverInput;
-    output: GenerateImageFromfromptOutput;
+    output: GenerateImageFromPromptOutput;
   } | null;
   issues?: any;
 }

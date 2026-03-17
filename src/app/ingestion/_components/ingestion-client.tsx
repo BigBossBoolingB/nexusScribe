@@ -59,6 +59,7 @@ export function IngestionClient() {
                     onChange={handleFileChange}
                     className="file:text-foreground"
                 />
+                 {state.issues && <p className="text-sm text-destructive">{state.issues[0]}</p>}
             </div>
             <div className="grid gap-2">
               <Label htmlFor="description">Description (Optional)</Label>

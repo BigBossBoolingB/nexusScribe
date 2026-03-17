@@ -75,6 +75,13 @@ export async function ingestAndTagContent(
       description: validatedFields.data.description,
     });
     
+    if (!result || !result.extractedText) {
+        return {
+            message: "The AI could not extract any text from the provided file. It might be corrupted, empty, or in an unsupported format.",
+            data: null
+        }
+    }
+
     return {
       message: 'Content ingested and analyzed successfully!',
       data: result,

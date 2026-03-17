@@ -136,6 +136,7 @@ export function CharacterForgeClient() {
                     required
                     rows={4}
                     />
+                    {state.issues?.storyContext && <p className="text-sm text-destructive">{state.issues.storyContext[0]}</p>}
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="characterPrompt">Character Prompt (Optional)</Label>
@@ -155,6 +156,7 @@ export function CharacterForgeClient() {
                         placeholder="e.g., grizzled detective, naive chosen one"
                         required
                     />
+                    {state.issues?.characterArchetype && <p className="text-sm text-destructive">{state.issues.characterArchetype[0]}</p>}
                     </div>
                     <div className="grid gap-2">
                     <Label htmlFor="numCharacters">Number of Characters (1-5)</Label>
@@ -167,6 +169,7 @@ export function CharacterForgeClient() {
                         max="5"
                         required
                     />
+                     {state.issues?.numCharacters && <p className="text-sm text-destructive">{state.issues.numCharacters[0]}</p>}
                     </div>
                 </div>
             </CardContent>

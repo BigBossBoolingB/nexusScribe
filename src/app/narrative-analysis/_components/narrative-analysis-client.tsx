@@ -117,6 +117,7 @@ export function NarrativeAnalysisClient() {
                             value={manuscriptContent}
                             onChange={(e) => setManuscriptContent(e.target.value)}
                         />
+                        {state.issues && <p className="text-sm text-destructive mt-2">{state.issues[0]}</p>}
                     </div>
                 </CardContent>
             </Card>

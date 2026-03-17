@@ -79,6 +79,7 @@ export function WorldAnvilClient() {
                 required
                 rows={3}
               />
+              {state.issues?.storyContext && <p className="text-sm text-destructive mt-2">{state.issues.storyContext[0]}</p>}
             </div>
              <div className="grid gap-2">
               <Label htmlFor="parentWorldContext">Parent World Context (Optional: for creating subcultures)</Label>
@@ -98,6 +99,7 @@ export function WorldAnvilClient() {
                   placeholder="e.g., Kingdom, Floating City, Nomad Clan"
                   required
                 />
+                {state.issues?.locationType && <p className="text-sm text-destructive mt-2">{state.issues.locationType[0]}</p>}
               </div>
             </div>
             <div className="grid gap-2">
@@ -109,6 +111,7 @@ export function WorldAnvilClient() {
                 required
                 rows={4}
               />
+              {state.issues?.keyElements && <p className="text-sm text-destructive mt-2">{state.issues.keyElements[0]}</p>}
             </div>
           </CardContent>
         </Card>

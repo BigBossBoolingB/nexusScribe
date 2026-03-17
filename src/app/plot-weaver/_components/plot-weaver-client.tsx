@@ -201,6 +201,7 @@ export function PlotWeaverClient() {
                 required
                 rows={4}
               />
+              {state.issues?.storyIdea && <p className="text-sm text-destructive">{state.issues.storyIdea[0]}</p>}
             </div>
             <div className="grid gap-2">
               <Label htmlFor="storyArc">Narrative Structure</Label>
