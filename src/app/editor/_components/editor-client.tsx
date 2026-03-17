@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle, Bold, Italic, Heading1, Heading2, Heading3, Heading4, List, ListOrdered } from 'lucide-react';
+import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle, Bold, Italic, Heading1, Heading2, Heading3, Heading4, List, ListOrdered, ClipboardPaste } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { getCopilotSuggestions } from '../actions';
@@ -210,6 +210,32 @@ export function EditorClient() {
     }, 0);
   }, [editorContent]);
 
+  const handleApplySuggestion = useCallback((suggestion: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    const newContent = 
+        editorContent.substring(0, start) + 
+        suggestion + 
+        editorContent.substring(end);
+    
+    setEditorContent(newContent);
+    toast({
+        title: 'Suggestion Applied',
+        description: 'The content has been updated with the AI suggestion.',
+    });
+
+    // Refocus and place cursor at the end of insertion
+    setTimeout(() => {
+        textarea.focus();
+        const newCursorPos = start + suggestion.length;
+        textarea.setSelectionRange(newCursorPos, newCursorPos);
+    }, 0);
+  }, [editorContent, toast]);
+
   return (
     <div className="grid h-full flex-1 grid-cols-1 md:grid-cols-[280px_1fr_350px] lg:grid-cols-[320px_1fr_400px] gap-6">
       <div className="flex flex-col rounded-lg border bg-card text-card-foreground">
@@ -308,13 +334,13 @@ export function EditorClient() {
             </div>
         )}
       </div>
-      <CopilotSidebar currentText={editorContent} disabled={!activeDocument} />
+      <CopilotSidebar currentText={editorContent} disabled={!activeDocument} onApplySuggestion={handleApplySuggestion} />
     </div>
   );
 }
 
 
-function CopilotSidebar({ currentText, disabled }: { currentText: string, disabled: boolean }) {
+function CopilotSidebar({ currentText, disabled, onApplySuggestion }: { currentText: string, disabled: boolean, onApplySuggestion: (text: string) => void }) {
     const [isPending, startTransition] = useTransition();
     const [requestType, setRequestType] = useState<'suggestion' | 'rephrase' | 'plot_assistance' | 'character_assistance'>('suggestion');
     const [result, setResult] = useState<AiWritingCopilotSuggestionsOutput | null>(null);
@@ -390,16 +416,28 @@ function CopilotSidebar({ currentText, disabled }: { currentText: string, disabl
                 <div className="space-y-4 p-1">
                     <h4 className="font-headline text-lg">Suggestions</h4>
                     {result.suggestions && result.suggestions.length > 0 && (
-                    <ul className="list-disc space-y-2 pl-5 text-sm">
-                        {result.suggestions.map((s, i) => <li key={i}>{s}</li>)}
-                    </ul>
+                        <ul className="space-y-3 text-sm">
+                            {result.suggestions.map((s, i) => (
+                                <li key={i} className="group rounded-md border p-3 bg-secondary/50 flex justify-between items-start gap-2">
+                                    <span>{s}</span>
+                                    <Button variant="ghost" size="icon" className="size-7 shrink-0 -mr-1 -mt-1 opacity-0 group-hover:opacity-100" onClick={() => onApplySuggestion(s)} title="Replace selection">
+                                        <ClipboardPaste className="size-4" />
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
                     )}
                     {result.rephrasedOptions && result.rephrasedOptions.length > 0 && (
-                    <ul className="space-y-3 text-sm">
-                        {result.rephrasedOptions.map((s, i) => (
-                        <li key={i} className="rounded-md border p-3 bg-secondary/50">{s}</li>
-                        ))}
-                    </ul>
+                        <ul className="space-y-3 text-sm">
+                            {result.rephrasedOptions.map((s, i) => (
+                                <li key={i} className="group rounded-md border p-3 bg-secondary/50 flex justify-between items-start gap-2">
+                                    <span>{s}</span>
+                                    <Button variant="ghost" size="icon" className="size-7 shrink-0 -mr-1 -mt-1 opacity-0 group-hover:opacity-100" onClick={() => onApplySuggestion(s)} title="Replace selection">
+                                        <ClipboardPaste className="size-4" />
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
                     )}
                     {result.plotAssistance && (
                     <p className="text-sm rounded-md border p-3 bg-secondary/50">{result.plotAssistance}</p>
