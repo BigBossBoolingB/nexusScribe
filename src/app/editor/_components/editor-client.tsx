@@ -242,6 +242,7 @@ export function EditorClient() {
 
   const [activeDocument, setActiveDocument] = useState<UserDocument | null>(null);
   const [editorContent, setEditorContent] = useState('');
+  const [selectedText, setSelectedText] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -405,6 +406,11 @@ export function EditorClient() {
         textarea.setSelectionRange(newCursorPos, newCursorPos);
     }, 0);
   }, [editorContent, toast]);
+  
+  const handleSelect = (event: React.SyntheticEvent<HTMLTextAreaElement>) => {
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    setSelectedText(editorContent.substring(selectionStart, selectionEnd));
+  };
 
   return (
     <div className="grid h-full flex-1 grid-cols-1 md:grid-cols-[280px_1fr_350px] lg:grid-cols-[320px_1fr_400px] gap-6">
@@ -494,6 +500,7 @@ export function EditorClient() {
                     key={activeDocument.id}
                     value={editorContent}
                     onChange={(e) => setEditorContent(e.target.value)}
+                    onSelect={handleSelect}
                     className="flex-1 resize-none rounded-b-lg rounded-t-none border-t-0 text-base leading-relaxed p-6"
                     placeholder="Your story begins here..."
                 />
@@ -507,13 +514,18 @@ export function EditorClient() {
             </div>
         )}
       </div>
-      <CopilotSidebar currentText={editorContent} disabled={!activeDocument} onApplySuggestion={handleApplySuggestion} />
+      <CopilotSidebar 
+        selection={selectedText}
+        fullContent={editorContent}
+        disabled={!activeDocument}
+        onApplySuggestion={handleApplySuggestion}
+      />
     </div>
   );
 }
 
 
-function CopilotSidebar({ currentText, disabled, onApplySuggestion }: { currentText: string, disabled: boolean, onApplySuggestion: (text: string) => void }) {
+function CopilotSidebar({ selection, fullContent, disabled, onApplySuggestion }: { selection: string, fullContent: string, disabled: boolean, onApplySuggestion: (text: string) => void }) {
     const [isPending, startTransition] = useTransition();
     const [requestType, setRequestType] = useState<'suggestion' | 'rephrase' | 'plot_assistance' | 'character_assistance'>('suggestion');
     const [result, setResult] = useState<AiWritingCopilotSuggestionsOutput | null>(null);
@@ -521,7 +533,16 @@ function CopilotSidebar({ currentText, disabled, onApplySuggestion }: { currentT
     const handleAction = () => {
       startTransition(async () => {
         setResult(null);
-        const res = await getCopilotSuggestions({ currentText, requestType });
+
+        const currentText = selection || fullContent.slice(-2000);
+        if (!currentText.trim()) return;
+
+        const res = await getCopilotSuggestions({ 
+            currentText, 
+            requestType,
+            fullContext: fullContent 
+        });
+
         if (res) {
           setResult(res);
         }
@@ -573,7 +594,7 @@ function CopilotSidebar({ currentText, disabled, onApplySuggestion }: { currentT
                 </div>
               </RadioGroup>
             </div>
-            <Button onClick={handleAction} disabled={isPending || disabled} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button onClick={handleAction} disabled={isPending || disabled || fullContent.length === 0} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
               {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 size-4" />}
               Get Suggestions
             </Button>
