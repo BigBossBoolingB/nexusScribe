@@ -12,6 +12,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import type { CharacterForgeCreationInput, CharacterForgeCreationOutput } from '@/ai/flows/character-forge-creation';
 import type { PlotWeaverStructuringInput, PlotWeaverStructuringOutput } from '@/ai/flows/plot-weaver-structuring';
+import type { WorldAnvilCreationInput, WorldAnvilCreationOutput } from '@/ai/flows/world-anvil-creation';
 
 type CharacterForgeContent = {
     sourceTool: 'CharacterForge';
@@ -25,7 +26,13 @@ type PlotWeaverContent = {
     output: PlotWeaverStructuringOutput;
 };
 
-type GeneratedContent = CharacterForgeContent | PlotWeaverContent;
+type WorldAnvilContent = {
+    sourceTool: 'WorldAnvil';
+    input: WorldAnvilCreationInput;
+    output: WorldAnvilCreationOutput;
+}
+
+type GeneratedContent = CharacterForgeContent | PlotWeaverContent | WorldAnvilContent;
 
 export function saveGeneratedContent(db: Firestore, userId: string, content: GeneratedContent) {
   const collectionRef = collection(db, 'users', userId, 'generatedContent');

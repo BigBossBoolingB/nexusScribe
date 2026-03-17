@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 import { generateWorld } from '../actions';
 import { Button } from '@/components/ui/button';
@@ -8,8 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Globe, Map, BookOpen, Users, Building2 } from 'lucide-react';
+import { Loader2, Globe, Map, BookOpen, Users, Building2, Save } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { useUser, useFirestore } from '@/firebase';
+import { saveGeneratedContent } from '@/lib/services/collection';
+import { useToast } from '@/hooks/use-toast';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -18,6 +21,38 @@ function SubmitButton() {
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Forge World'}
     </Button>
   );
+}
+
+function SaveButton({ generationData }: { generationData: any }) {
+    const [isPending, startTransition] = useTransition();
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+  
+    const handleSave = () => {
+      if (!user || !firestore || !generationData) return;
+      
+      startTransition(() => {
+        saveGeneratedContent(firestore, user.uid, {
+            sourceTool: 'WorldAnvil',
+            input: generationData.input,
+            output: generationData.output,
+        });
+        toast({
+          title: 'Content Saved!',
+          description: 'Your generated world has been saved to your collection.',
+        });
+      });
+    };
+  
+    if (!user) return null;
+  
+    return (
+      <Button onClick={handleSave} disabled={isPending}>
+        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        Save to Collection
+      </Button>
+    );
 }
 
 export function WorldAnvilClient() {
@@ -84,9 +119,12 @@ export function WorldAnvilClient() {
 
       {state.data && (
         <section>
-          <header className="mb-6 space-y-1">
-            <h2 className="font-headline text-4xl font-bold text-primary">{state.data.name}</h2>
-            <p className="text-lg text-muted-foreground">{state.data.description}</p>
+          <header className="mb-6 space-y-1 flex justify-between items-start">
+            <div>
+                <h2 className="font-headline text-4xl font-bold text-primary">{state.data.output.name}</h2>
+                <p className="text-lg text-muted-foreground">{state.data.output.description}</p>
+            </div>
+            <SaveButton generationData={state.data} />
           </header>
           
           <div className="grid gap-8 lg:grid-cols-3">
@@ -96,7 +134,7 @@ export function WorldAnvilClient() {
                         <CardTitle className="flex items-center gap-2"><BookOpen className="size-5" /> History</CardTitle>
                     </CardHeader>
                     <CardContent className="prose prose-sm dark:prose-invert">
-                        {state.data.history}
+                        {state.data.output.history}
                     </CardContent>
                 </Card>
                  <Card>
@@ -104,7 +142,7 @@ export function WorldAnvilClient() {
                         <CardTitle className="flex items-center gap-2"><Users className="size-5" /> Culture</CardTitle>
                     </CardHeader>
                     <CardContent className="prose prose-sm dark:prose-invert">
-                        {state.data.culture}
+                        {state.data.output.culture}
                     </CardContent>
                 </Card>
                  <Card>
@@ -112,7 +150,7 @@ export function WorldAnvilClient() {
                         <CardTitle className="flex items-center gap-2"><Map className="size-5" /> Geography & Territory</CardTitle>
                     </CardHeader>
                     <CardContent className="prose prose-sm dark:prose-invert">
-                        {state.data.geography}
+                        {state.data.output.geography}
                     </CardContent>
                 </Card>
             </div>
@@ -123,7 +161,7 @@ export function WorldAnvilClient() {
                     </CardHeader>
                     <CardContent>
                        <Accordion type="single" collapsible className="w-full">
-                         {state.data.keyLocations.map((loc, index) => (
+                         {state.data.output.keyLocations.map((loc, index) => (
                            <AccordionItem key={index} value={`loc-${index}`}>
                              <AccordionTrigger>{loc.name}</AccordionTrigger>
                              <AccordionContent className="prose prose-sm dark:prose-invert">

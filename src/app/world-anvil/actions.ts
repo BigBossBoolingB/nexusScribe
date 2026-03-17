@@ -12,7 +12,10 @@ const WorldAnvilCreationInputSchema = z.object({
 
 export type FormState = {
   message: string;
-  data: WorldAnvilCreationOutput | null;
+  data: {
+    input: WorldAnvilCreationInput;
+    output: WorldAnvilCreationOutput;
+  } | null;
   issues?: Record<string, string[] | undefined> | undefined;
 };
 
@@ -45,7 +48,10 @@ export async function generateWorld(
     }
     return {
       message: 'World generated successfully!',
-      data: result,
+      data: {
+        input: validatedFields.data,
+        output: result
+      },
     };
   } catch (error) {
     console.error('World Anvil Error:', error);
