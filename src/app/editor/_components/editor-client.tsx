@@ -535,7 +535,6 @@ function CopilotSidebar({ selection, fullContent, disabled, onApplySuggestion }:
         setResult(null);
 
         const currentText = selection || fullContent.slice(-2000);
-        if (!currentText.trim()) return;
 
         const res = await getCopilotSuggestions({ 
             currentText, 
@@ -594,7 +593,7 @@ function CopilotSidebar({ selection, fullContent, disabled, onApplySuggestion }:
                 </div>
               </RadioGroup>
             </div>
-            <Button onClick={handleAction} disabled={isPending || disabled || fullContent.length === 0} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button onClick={handleAction} disabled={isPending || disabled} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
               {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 size-4" />}
               Get Suggestions
             </Button>
