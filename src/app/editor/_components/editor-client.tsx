@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle, Bold, Italic, Heading1, Heading2, Heading3, Heading4, List, ListOrdered, ClipboardPaste } from 'lucide-react';
+import { Book, FileText, Loader2, Sparkles, PlusCircle, Trash2, Pilcrow, AlertTriangle, Bold, Italic, Heading1, Heading2, Heading3, Heading4, List, ListOrdered, ClipboardPaste, Download } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { getCopilotSuggestions } from '../actions';
@@ -31,6 +31,18 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
+import { Packer, Document, Paragraph, TextRun, HeadingLevel } from 'docx';
+import { saveAs } from 'file-saver';
+import { marked } from 'marked';
+
 
 type FormattingType = 'bold' | 'italic' | 'h1' | 'h2' | 'h3' | 'h4' | 'ul' | 'ol';
 
@@ -62,6 +74,164 @@ function EditorToolbar({ onFormat }: { onFormat: (format: FormattingType) => voi
                 <ListOrdered className="size-4" />
             </Button>
         </div>
+    );
+}
+
+function ExportButton({ documents, disabled }: { documents: UserDocument[] | null, disabled: boolean }) {
+    const [isExporting, setIsExporting] = useState(false);
+    const { toast } = useToast();
+
+    const getFullManuscript = () => {
+        if (!documents || documents.length === 0) return { text: '', title: 'Untitled' };
+        const fullContent = documents.map(doc =>
+            `# ${doc.title}\n\n${doc.content}`
+        ).join('\n\n---\n\n');
+        const title = documents[0]?.title.split(' ')[0].replace(/[^a-zA-Z0-9]/g, '') || 'Manuscript';
+        return { text: fullContent, title };
+    };
+
+    const exportAsTxt = () => {
+        toast({ title: 'Exporting as TXT...', description: 'Your download will begin shortly.' });
+        const { text, title } = getFullManuscript();
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        saveAs(blob, `${title}.txt`);
+    };
+
+    const exportAsDocx = async () => {
+        setIsExporting(true);
+        toast({ title: 'Exporting as DOCX...', description: 'Generating your Word document.' });
+        const { text, title } = getFullManuscript();
+
+        try {
+            const paragraphs: Paragraph[] = text.split('\n').map(p => {
+                const trimmed = p.trim();
+                if (trimmed.startsWith('# ')) {
+                    return new Paragraph({
+                        children: [new TextRun({ text: trimmed.substring(2), bold: true, size: 48 })],
+                        heading: HeadingLevel.HEADING_1,
+                        spacing: { after: 240 },
+                    });
+                }
+                if (trimmed.startsWith('## ')) {
+                     return new Paragraph({
+                        children: [new TextRun({ text: trimmed.substring(3), bold: true, size: 36 })],
+                        heading: HeadingLevel.HEADING_2,
+                        spacing: { after: 200 },
+                    });
+                }
+                 if (trimmed.startsWith('### ')) {
+                     return new Paragraph({
+                        children: [new TextRun({ text: trimmed.substring(4), bold: true, size: 28 })],
+                        heading: HeadingLevel.HEADING_3,
+                        spacing: { after: 160 },
+                    });
+                }
+                 if (trimmed.startsWith('#### ')) {
+                     return new Paragraph({
+                        children: [new TextRun({ text: trimmed.substring(5), bold: true, size: 24 })],
+                        heading: HeadingLevel.HEADING_4,
+                        spacing: { after: 120 },
+                    });
+                }
+                if (trimmed === '---') {
+                    return new Paragraph({ children: [new TextRun('')]});
+                }
+                return new Paragraph({ children: [new TextRun(p)] });
+            });
+    
+            const doc = new Document({
+                sections: [{
+                    properties: {},
+                    children: paragraphs,
+                }],
+            });
+    
+            const blob = await Packer.toBlob(doc);
+            saveAs(blob, `${title}.docx`);
+        } catch (e) {
+            console.error(e);
+            toast({ variant: 'destructive', title: 'Export Failed', description: 'Could not export as DOCX.' });
+        } finally {
+            setIsExporting(false);
+        }
+    };
+    
+    const renderAndCapture = async (format: 'pdf' | 'png') => {
+        setIsExporting(true);
+        toast({ title: `Exporting as ${format.toUpperCase()}...`, description: 'Please wait, this may take a moment.' });
+        const { text, title } = getFullManuscript();
+        const html = await marked.parse(text);
+
+        const printArea = document.createElement('div');
+        printArea.id = 'print-area';
+        printArea.innerHTML = html;
+        
+        Object.assign(printArea.style, {
+            position: 'absolute',
+            left: '-9999px',
+            top: '0',
+            width: '210mm',
+            minHeight: '297mm',
+            background: 'white',
+            color: 'black',
+            padding: '20mm',
+            fontFamily: 'serif',
+            fontSize: '12pt',
+            lineHeight: '1.5',
+        });
+        document.body.appendChild(printArea);
+
+        try {
+            const canvas = await html2canvas(printArea, { scale: 2 });
+            if (format === 'png') {
+                saveAs(canvas.toDataURL('image/png'), `${title}_page1.png`);
+            } else {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                const ratio = canvasWidth / pdfWidth;
+                const imgHeight = canvasHeight / ratio;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
+
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                    heightLeft -= pdfHeight;
+                }
+                pdf.save(`${title}.pdf`);
+            }
+        } catch (e) {
+            console.error(e);
+            toast({ variant: 'destructive', title: 'Export Failed', description: `Could not export as ${format.toUpperCase()}.` });
+        } finally {
+            document.body.removeChild(printArea);
+            setIsExporting(false);
+        }
+    };
+
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" disabled={disabled || isExporting}>
+                    {isExporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={exportAsTxt} disabled={isExporting}>As Text (.txt)</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => renderAndCapture('pdf')} disabled={isExporting}>As PDF (.pdf)</DropdownMenuItem>
+                <DropdownMenuItem onClick={exportAsDocx} disabled={isExporting}>As Word Doc (.docx)</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => renderAndCapture('png')} disabled={isExporting}>First Page as PNG (.png)</DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -244,9 +414,12 @@ export function EditorClient() {
                 <Book className="size-5" />
                 Manuscript
             </h2>
-            <Button variant="ghost" size="sm" onClick={handleNewDocument} disabled={isCreating || !user}>
-                {isCreating ? <Loader2 className="size-4 animate-spin" /> : <PlusCircle className="size-4" />}
-            </Button>
+            <div className="flex items-center gap-1">
+                <ExportButton documents={documents} disabled={!documents || documents.length === 0} />
+                <Button variant="ghost" size="sm" onClick={handleNewDocument} disabled={isCreating || !user}>
+                    {isCreating ? <Loader2 className="size-4 animate-spin" /> : <PlusCircle className="size-4" />}
+                </Button>
+            </div>
         </div>
         <div className="flex-1 overflow-auto p-2">
             {docsLoading && (
