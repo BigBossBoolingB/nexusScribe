@@ -1,7 +1,28 @@
+'use client';
 import { AudioLabClient } from './_components/audio-lab-client';
 import { AudioLines } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { features, hasAccess } from '@/lib/tiers';
+import { UpgradeTier } from '@/components/upgrade-tier';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const feature = features.find(f => f.id === '/audio-lab');
 
 export default function AudioLabPage() {
+  const { user, loading } = useUser();
+
+  if (loading) {
+      return (
+          <div className="container mx-auto max-w-5xl py-8 space-y-6">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-32 w-full" />
+          </div>
+      )
+  }
+
+  const canAccess = hasAccess(user?.subscriptionTier, feature?.tiers || []);
+
   return (
     <div className="container mx-auto max-w-5xl py-8">
       <header className="mb-8 flex items-start gap-4">
@@ -16,7 +37,7 @@ export default function AudioLabPage() {
         </div>
       </header>
       <main>
-        <AudioLabClient />
+        {canAccess ? <AudioLabClient /> : <UpgradeTier featureTitle={feature?.title || 'Audio Lab'} />}
       </main>
     </div>
   );

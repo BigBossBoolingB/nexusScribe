@@ -1,7 +1,27 @@
+'use client';
 import { WorldAnvilClient } from './_components/world-anvil-client';
 import { Globe } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { features, hasAccess } from '@/lib/tiers';
+import { UpgradeTier } from '@/components/upgrade-tier';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const feature = features.find(f => f.id === '/world-anvil');
 
 export default function WorldAnvilPage() {
+  const { user, loading } = useUser();
+
+  if (loading) {
+      return (
+          <div className="container mx-auto max-w-7xl py-8 space-y-6">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-64 w-full" />
+          </div>
+      )
+  }
+
+  const canAccess = hasAccess(user?.subscriptionTier, feature?.tiers || []);
+
   return (
     <div className="container mx-auto max-w-7xl py-8">
       <header className="mb-8 flex items-start gap-4">
@@ -16,7 +36,7 @@ export default function WorldAnvilPage() {
         </div>
       </header>
       <main>
-        <WorldAnvilClient />
+        {canAccess ? <WorldAnvilClient /> : <UpgradeTier featureTitle={feature?.title || 'World Anvil'} />}
       </main>
     </div>
   );

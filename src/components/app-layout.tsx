@@ -34,6 +34,8 @@ import {
   BookImage,
   MessageSquareQuote,
   Video,
+  Lock,
+  Gem,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -51,6 +53,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from './ui/skeleton';
+import { hasAccess } from '@/lib/tiers';
 
 const navItems: NavItemGroup[] = [
   {
@@ -61,24 +64,28 @@ const navItems: NavItemGroup[] = [
         href: '/',
         icon: LayoutDashboard,
         tooltip: 'Dashboard',
+        tiers: ['free', 'creator', 'pro'],
       },
       {
         title: 'Editor',
         href: '/editor',
         icon: Feather,
         tooltip: 'Manuscript Editor',
+        tiers: ['free', 'creator', 'pro'],
       },
        {
         title: 'My Collection',
         href: '/my-collection',
         icon: Library,
         tooltip: 'My Saved Content',
+        tiers: ['free', 'creator', 'pro'],
       },
       {
         title: 'Orion Tech',
         href: '/orion-tech',
         icon: Shield,
         tooltip: 'Orion Tech Status',
+        tiers: ['free', 'creator', 'pro'],
       },
     ],
   },
@@ -90,66 +97,77 @@ const navItems: NavItemGroup[] = [
         href: '/character-forge',
         icon: Wand2,
         tooltip: 'Character Forge',
+        tiers: ['free', 'creator', 'pro'],
       },
       {
         title: 'Plot Weaver',
         href: '/plot-weaver',
         icon: BrainCircuit,
         tooltip: 'Plot Weaver',
+        tiers: ['creator', 'pro'],
       },
       {
         title: 'World Anvil',
         href: '/world-anvil',
         icon: Globe,
         tooltip: 'World Anvil',
+        tiers: ['creator', 'pro'],
       },
       {
         title: 'Narrative Analysis',
         href: '/narrative-analysis',
         icon: Search,
         tooltip: 'Narrative Analysis',
+        tiers: ['creator', 'pro'],
       },
       {
         title: 'Ingestion',
         href: '/ingestion',
         icon: UploadCloud,
         tooltip: 'Ingest Content',
+        tiers: ['creator', 'pro'],
       },
       {
         title: 'Thematic Rewriter',
         href: '/theme-generator',
         icon: Layers,
         tooltip: 'Thematic Rewriter',
+        tiers: ['creator', 'pro'],
       },
       {
         title: 'Dialogue Doctor',
         href: '/dialogue-doctor',
         icon: MessageSquareQuote,
         tooltip: 'Dialogue Doctor',
-      },
-      {
-        title: 'Audio Lab',
-        href: '/audio-lab',
-        icon: AudioLines,
-        tooltip: 'Audio Lab',
-      },
-      {
-        title: 'Storyboard Canvas',
-        href: '/storyboard-canvas',
-        icon: GalleryHorizontal,
-        tooltip: 'Storyboard Canvas',
-      },
-      {
-        title: 'Scene to Video',
-        href: '/scene-to-video',
-        icon: Video,
-        tooltip: 'Scene to Video Generator',
+        tiers: ['creator', 'pro'],
       },
       {
         title: 'Book Cover',
         href: '/book-cover',
         icon: BookImage,
         tooltip: 'Book Cover Generator',
+        tiers: ['creator', 'pro'],
+      },
+      {
+        title: 'Storyboard Canvas',
+        href: '/storyboard-canvas',
+        icon: GalleryHorizontal,
+        tooltip: 'Storyboard Canvas',
+        tiers: ['creator', 'pro'],
+      },
+      {
+        title: 'Audio Lab',
+        href: '/audio-lab',
+        icon: AudioLines,
+        tooltip: 'Audio Lab',
+        tiers: ['pro'],
+      },
+      {
+        title: 'Scene to Video',
+        href: '/scene-to-video',
+        icon: Video,
+        tooltip: 'Scene to Video Generator',
+        tiers: ['pro'],
       },
     ],
   },
@@ -208,6 +226,7 @@ function UserProfile() {
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user } = useUser();
 
   return (
     <SidebarProvider>
@@ -227,22 +246,33 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <SidebarGroup key={group.title}>
               <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
               <SidebarMenu>
-                {group.items.map((item) => (
+                {group.items.map((item) => {
+                  const canAccess = hasAccess(user?.subscriptionTier, item.tiers || []);
+                  return (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={{ children: item.tooltip, side: 'right' }}>
-                      <Link href={item.href}>
+                      <Link href={canAccess ? item.href : '/pricing'}>
                         <item.icon />
                         <span>{item.title}</span>
+                        {!canAccess && <Lock className="ml-auto text-muted-foreground" />}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                ))}
+                )})}
               </SidebarMenu>
             </SidebarGroup>
           ))}
         </SidebarContent>
         <SidebarFooter>
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip={{ children: 'Upgrade Plan', side: 'right' }}>
+                <Link href="/pricing">
+                  <Gem />
+                  <span>Upgrade</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip={{ children: 'Settings', side: 'right' }}>
                 <Link href="#">

@@ -23,9 +23,21 @@
           "type": "string",
           "format": "date-time",
           "description": "Timestamp when the user account was created."
+        },
+        "subscriptionTier": {
+          "type": "string",
+          "description": "The user's subscription tier.",
+          "enum": [
+            "free",
+            "creator",
+            "pro"
+          ]
         }
       },
-      "required": ["displayName", "email"]
+      "required": [
+        "displayName",
+        "email"
+      ]
     },
     "GeneratedContent": {
       "title": "Generated Content",
@@ -57,59 +69,73 @@
           "description": "Flag to indicate if the content is marked for recycling/training."
         }
       },
-      "required": ["userId", "sourceTool", "output", "createdAt"]
+      "required": [
+        "userId",
+        "sourceTool",
+        "output",
+        "createdAt"
+      ]
     },
     "UserDocument": {
-        "title": "User Document",
-        "description": "A user-saved document or piece of writing, like a chapter or scene.",
-        "type": "object",
-        "properties": {
-            "userId": {
-                "type": "string"
-            },
-            "title": {
-                "type": "string"
-            },
-            "content": {
-                "type": "string"
-            },
-            "createdAt": {
-                "type": "string",
-                "format": "date-time"
-            },
-            "updatedAt": {
-                "type": "string",
-                "format": "date-time"
-            }
+      "title": "User Document",
+      "description": "A user-saved document or piece of writing, like a chapter or scene.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
         },
-        "required": ["userId", "title", "content"]
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "content"
+      ]
     },
     "AnalyticsEvent": {
-        "title": "Analytics Event",
-        "description": "Represents a KPI or metric event for analytics.",
-        "type": "object",
-        "properties": {
-            "userId": {
-                "type": "string"
-            },
-            "eventName": {
-                "type": "string",
-                "description": "Name of the event (e.g., 'character_generated', 'plot_weaved')."
-            },
-            "eventData": {
-                "type": "object",
-                "description": "Additional data related to the event."
-            },
-            "timestamp": {
-                "type": "string",
-                "format": "date-time"
-            }
+      "title": "Analytics Event",
+      "description": "Represents a KPI or metric event for analytics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
         },
-        "required": ["eventName", "timestamp"]
+        "eventName": {
+          "type": "string",
+          "description": "Name of the event (e.g., 'character_generated', 'plot_weaved')."
+        },
+        "eventData": {
+          "type": "object",
+          "description": "Additional data related to the event."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eventName",
+        "timestamp"
+      ]
     }
   },
   "auth": {
-    "providers": ["Google"]
+    "providers": [
+      "Google"
+    ]
   },
   "firestore": {
     "/users/{userId}": {
@@ -119,22 +145,22 @@
       "description": "Stores public profile information for each user."
     },
     "/users/{userId}/generatedContent/{contentId}": {
-        "schema": {
-            "$ref": "#/entities/GeneratedContent"
-        },
-        "description": "Collection of AI-generated content saved by a user."
+      "schema": {
+        "$ref": "#/entities/GeneratedContent"
+      },
+      "description": "Collection of AI-generated content saved by a user."
     },
     "/users/{userId}/documents/{documentId}": {
-        "schema": {
-            "$ref": "#/entities/UserDocument"
-        },
-        "description": "Collection of documents written by a user."
+      "schema": {
+        "$ref": "#/entities/UserDocument"
+      },
+      "description": "Collection of documents written by a user."
     },
     "/analyticsEvents/{eventId}": {
-        "schema": {
-            "$ref": "#/entities/AnalyticsEvent"
-        },
-        "description": "Collection of analytics events for tracking KPIs."
+      "schema": {
+        "$ref": "#/entities/AnalyticsEvent"
+      },
+      "description": "Collection of analytics events for tracking KPIs."
     }
   }
 }
