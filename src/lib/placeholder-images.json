@@ -59,6 +59,12 @@
       "description": "Abstract visualization of sound waves.",
       "imageUrl": "https://picsum.photos/seed/audio-lab-bg/600/400",
       "imageHint": "sound waves"
+    },
+    {
+      "id": "book-cover-bg",
+      "description": "An array of beautifully designed book covers.",
+      "imageUrl": "https://picsum.photos/seed/book-cover-bg/600/400",
+      "imageHint": "book covers"
     }
   ]
 }

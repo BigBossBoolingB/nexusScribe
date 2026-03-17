@@ -31,6 +31,7 @@ import {
   Library,
   GalleryHorizontal,
   AudioLines,
+  BookImage,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -129,6 +130,12 @@ const navItems: NavItemGroup[] = [
         href: '/storyboard-canvas',
         icon: GalleryHorizontal,
         tooltip: 'Storyboard Canvas',
+      },
+      {
+        title: 'Book Cover',
+        href: '/book-cover',
+        icon: BookImage,
+        tooltip: 'Book Cover Generator',
       },
     ],
   },
