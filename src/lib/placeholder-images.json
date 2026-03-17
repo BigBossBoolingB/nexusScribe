@@ -71,6 +71,12 @@
       "description": "Two abstract speech bubbles interacting with each other.",
       "imageUrl": "https://picsum.photos/seed/dialogue-doctor-bg/600/400",
       "imageHint": "speech bubbles"
+    },
+    {
+      "id": "scene-to-video-bg",
+      "description": "A film strip showing a sequence of cinematic shots.",
+      "imageUrl": "https://picsum.photos/seed/scene-to-video-bg/600/400",
+      "imageHint": "film strip"
     }
   ]
 }

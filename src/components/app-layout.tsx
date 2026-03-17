@@ -33,6 +33,7 @@ import {
   AudioLines,
   BookImage,
   MessageSquareQuote,
+  Video,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -137,6 +138,12 @@ const navItems: NavItemGroup[] = [
         href: '/storyboard-canvas',
         icon: GalleryHorizontal,
         tooltip: 'Storyboard Canvas',
+      },
+      {
+        title: 'Scene to Video',
+        href: '/scene-to-video',
+        icon: Video,
+        tooltip: 'Scene to Video Generator',
       },
       {
         title: 'Book Cover',

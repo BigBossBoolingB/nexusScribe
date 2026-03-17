@@ -14,3 +14,4 @@ import '@/ai/flows/storyboard-canvas-generation.ts';
 import '@/ai/flows/audio-lab-tts.ts';
 import '@/ai/flows/text-to-image-generation.ts';
 import '@/ai/flows/dialogue-doctor.ts';
+import '@/ai/flows/scene-to-video-generation.ts';
