@@ -1,31 +1,62 @@
 'use server';
 
-import { doc, updateDoc } from 'firebase/firestore';
-import { revalidatePath } from 'next/cache';
-import { initializeFirebase } from '@/firebase';
+import Stripe from 'stripe';
+import { tiers, type Tier } from '@/lib/tiers';
 
-export async function updateUserTier(
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: '2024-06-20',
+});
+
+export async function createCheckoutSession(
   userId: string,
-  tier: 'free' | 'creator' | 'pro'
-): Promise<{ success: boolean; message: string }> {
-  if (!userId || !tier) {
-    return { success: false, message: 'Invalid input.' };
+  tier: Tier
+): Promise<{ sessionId: string } | { error: string }> {
+  if (!userId) {
+    return { error: 'You must be logged in to subscribe.' };
   }
-  
-  const { firestore } = initializeFirebase();
 
-  const userDocRef = doc(firestore, 'users', userId);
+  const priceId = tiers[tier]?.priceId;
+
+  if (!priceId) {
+    return { error: 'This pricing tier is not available for purchase.' };
+  }
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
   try {
-    await updateDoc(userDocRef, {
-      subscriptionTier: tier,
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      mode: 'subscription',
+      client_reference_id: userId,
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1,
+        },
+      ],
+      // For production, you would set up a webhook to handle successful payments.
+      // For this example, we'll redirect to the homepage. A real app would
+      // likely have a dedicated success page.
+      success_url: `${appUrl}/?payment=success`,
+      cancel_url: `${appUrl}/pricing`,
+      subscription_data: {
+        // This metadata will be retrievable on the subscription object
+        // and can be used by your webhook.
+        metadata: {
+          userId: userId,
+          tier: tier
+        }
+      }
     });
-    // Revalidate paths to update UI that depends on the user's tier
-    revalidatePath('/', 'layout');
-    return { success: true, message: `Successfully upgraded to ${tier} tier!` };
+
+    if (!session.id) {
+      return { error: 'Could not create a checkout session.' };
+    }
+
+    return { sessionId: session.id };
   } catch (error) {
-    console.error('Tier Update Error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
-    return { success: false, message: `Upgrade failed: ${errorMessage}` };
+    console.error('Stripe Checkout Error:', error);
+    const message = error instanceof Error ? error.message : 'An unexpected error occurred.';
+    return { error: `Failed to create checkout session: ${message}` };
   }
 }

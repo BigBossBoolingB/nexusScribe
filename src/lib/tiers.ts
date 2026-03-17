@@ -3,6 +3,14 @@ import { Feather, Users, BrainCircuit, Globe, BookText, UploadCloud, Layers, Aud
 
 export type Tier = 'free' | 'creator' | 'pro';
 
+export type TierData = {
+    name: string;
+    price: string;
+    priceId?: string; // Stripe Price ID
+    description: string;
+    features: string[];
+};
+
 export type Feature = {
   id: string; // route path
   title: string;
@@ -13,7 +21,7 @@ export type Feature = {
   imageId?: string;
 };
 
-export const tiers = {
+export const tiers: Record<Tier, TierData> = {
   free: {
     name: 'Free',
     price: '$0',
@@ -23,12 +31,14 @@ export const tiers = {
   creator: {
     name: 'Creator',
     price: '$19.99',
+    priceId: process.env.STRIPE_CREATOR_TIER_PRICE_ID,
     description: 'For dedicated writers who need advanced world-building and narrative tools.',
     features: ['All Free features, plus:', 'Plot Weaver', 'World Anvil', 'Narrative Analysis', 'Content Ingestion', 'Thematic Rewriter', 'Dialogue Doctor', 'Storyboard Canvas', 'Book Cover Generator'],
   },
   pro: {
     name: 'Pro',
     price: '$39.99',
+    priceId: process.env.STRIPE_PRO_TIER_PRICE_ID,
     description: 'For professionals who want to leverage cutting-edge multimedia generation.',
     features: ['All Creator features, plus:', 'Audio Lab (Text-to-Speech)', 'Scene to Video Generation', 'Highest priority AI access'],
   },
