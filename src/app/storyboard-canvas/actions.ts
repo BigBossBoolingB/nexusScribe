@@ -9,7 +9,10 @@ const StoryboardInputSchema = z.object({
 
 export type FormState = {
   message: string;
-  data: StoryboardCanvasGenerationOutput | null;
+  data: {
+    input: StoryboardCanvasGenerationInput;
+    output: StoryboardCanvasGenerationOutput;
+  } | null;
   issues?: string[];
 };
 
@@ -40,7 +43,10 @@ export async function generateStoryboard(
     }
     return {
       message: 'Storyboard generated successfully!',
-      data: result,
+      data: {
+        input: validatedFields.data,
+        output: result
+      },
     };
   } catch (error) {
     console.error('Storyboard Canvas Error:', error);

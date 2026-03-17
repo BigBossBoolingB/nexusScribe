@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Camera, Quote, Film, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { Loader2, Camera, Quote, Film, Sparkles, Image as ImageIcon, Save } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { generatePanelImage } from '../image-actions';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { useUser, useFirestore } from '@/firebase';
+import { saveGeneratedContent } from '@/lib/services/collection';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -21,6 +23,38 @@ function SubmitButton() {
       Generate Storyboard
     </Button>
   );
+}
+
+function SaveButton({ generationData }: { generationData: any }) {
+    const [isPending, startTransition] = useTransition();
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+  
+    const handleSave = () => {
+      if (!user || !firestore || !generationData) return;
+      
+      startTransition(() => {
+        saveGeneratedContent(firestore, user.uid, {
+            sourceTool: 'StoryboardCanvas',
+            input: generationData.input,
+            output: generationData.output,
+        });
+        toast({
+          title: 'Content Saved!',
+          description: 'Your generated storyboard has been saved to your collection.',
+        });
+      });
+    };
+  
+    if (!user) return null;
+  
+    return (
+      <Button onClick={handleSave} disabled={isPending}>
+        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        Save to Collection
+      </Button>
+    );
 }
 
 function StoryboardPanelImage({ panel }: { panel: any }) {
@@ -111,9 +145,12 @@ export function StoryboardCanvasClient() {
 
       {state.data && (
         <section>
-          <h2 className="font-headline text-3xl font-bold mb-6">Generated Storyboard</h2>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="font-headline text-3xl font-bold">Generated Storyboard</h2>
+            <SaveButton generationData={state.data} />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {state.data.panels.map((panel) => (
+            {state.data.output.panels.map((panel) => (
               <Card key={panel.panelNumber} className="flex flex-col">
                 <CardHeader>
                     <CardTitle className="flex items-center justify-between">

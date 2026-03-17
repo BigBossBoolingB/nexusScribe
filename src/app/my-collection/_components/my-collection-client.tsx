@@ -5,7 +5,7 @@ import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, AlertTriangle, Users, BookOpen, Heart, Trash2, Layers, Sparkles, Zap, ArrowRight } from 'lucide-react';
+import { Loader2, AlertTriangle, Users, BookOpen, Heart, Trash2, Layers, Sparkles, Zap, ArrowRight, Camera, Quote } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -350,6 +350,86 @@ function ThematicRewriterContent({ content }: { content: any }) {
     );
 }
 
+function StoryboardCanvasContent({ content }: { content: any }) {
+    const firestore = useFirestore();
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const handleDelete = () => {
+        if (!user) return;
+        deleteGeneratedContent(firestore, user.uid, content.id);
+        toast({
+            title: 'Content Deleted',
+            description: 'The storyboard has been removed from your collection.',
+        })
+    }
+
+    return (
+        <Card className="flex flex-col">
+             <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <Badge variant="secondary">{content.sourceTool}</Badge>
+                        <CardTitle className="font-headline text-2xl mt-2">Storyboard</CardTitle>
+                        <CardDescription>
+                            From scene: "{content.input.sceneDescription.substring(0, 100)}..."
+                            <br/>
+                            Generated on {new Date(content.createdAt?.toDate()).toLocaleDateString()}
+                        </CardDescription>
+                    </div>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="size-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this item from your collection.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            </CardHeader>
+            <CardContent>
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {content.output.panels.map((panel: any, index: number) => (
+                    <Card key={index} className="flex flex-col bg-secondary/30">
+                        <CardHeader>
+                            <CardTitle className="flex items-center justify-between">
+                                <span className="font-headline">Panel {panel.panelNumber}</span>
+                                <Badge variant="secondary" className="flex items-center gap-1.5">
+                                    <Camera className="size-3" />
+                                    {panel.cameraShot}
+                                </Badge>
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-1 flex flex-col">
+                        <div className="space-y-4">
+                            <p className="text-sm text-muted-foreground">{panel.visualDescription}</p>
+                            {panel.dialogue && (
+                            <blockquote className="border-l-2 border-primary pl-3 italic text-sm flex items-start gap-2">
+                                <Quote className="size-4 shrink-0 text-primary/50" />
+                                <span>{panel.dialogue}</span>
+                            </blockquote>
+                            )}
+                        </div>
+                        </CardContent>
+                    </Card>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+
 export function MyCollectionClient() {
   const { user, loading: userLoading } = useUser();
   const firestore = useFirestore();
@@ -430,6 +510,8 @@ export function MyCollectionClient() {
                     return <WorldAnvilContent key={content.id} content={content} />
                 case 'ThematicRewriter':
                     return <ThematicRewriterContent key={content.id} content={content} />
+                case 'StoryboardCanvas':
+                    return <StoryboardCanvasContent key={content.id} content={content} />
                 default:
                     return null;
             }

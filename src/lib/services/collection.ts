@@ -14,6 +14,7 @@ import type { CharacterForgeCreationInput, CharacterForgeCreationOutput } from '
 import type { PlotWeaverStructuringInput, PlotWeaverStructuringOutput } from '@/ai/flows/plot-weaver-structuring';
 import type { WorldAnvilCreationInput, WorldAnvilCreationOutput } from '@/ai/flows/world-anvil-creation';
 import type { ThematicRewriterInput, ThematicRewriterOutput } from '@/ai/flows/thematic-rewriter';
+import type { StoryboardCanvasGenerationInput, StoryboardCanvasGenerationOutput } from '@/ai/flows/storyboard-canvas-generation';
 
 type CharacterForgeContent = {
     sourceTool: 'CharacterForge';
@@ -39,7 +40,13 @@ type ThematicRewriterContent = {
     output: ThematicRewriterOutput;
 }
 
-type GeneratedContent = CharacterForgeContent | PlotWeaverContent | WorldAnvilContent | ThematicRewriterContent;
+type StoryboardCanvasContent = {
+    sourceTool: 'StoryboardCanvas';
+    input: StoryboardCanvasGenerationInput;
+    output: StoryboardCanvasGenerationOutput;
+};
+
+type GeneratedContent = CharacterForgeContent | PlotWeaverContent | WorldAnvilContent | ThematicRewriterContent | StoryboardCanvasContent;
 
 export function saveGeneratedContent(db: Firestore, userId: string, content: GeneratedContent) {
   const collectionRef = collection(db, 'users', userId, 'generatedContent');
