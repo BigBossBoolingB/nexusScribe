@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users, GalleryHorizontal } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Feather, Globe, Layers, BookText, Shield, UploadCloud, Users, GalleryHorizontal, AudioLines } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -54,6 +54,13 @@ const tools = [
     href: '/theme-generator',
     icon: Layers,
     imageId: 'theme-generator-bg',
+  },
+    {
+    title: 'Audio Lab',
+    description: 'Generate high-quality speech from text to hear character dialogues or create audiobook snippets.',
+    href: '/audio-lab',
+    icon: AudioLines,
+    imageId: 'audio-lab-bg',
   },
   {
     title: 'Storyboard Canvas',

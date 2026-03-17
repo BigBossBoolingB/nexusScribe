@@ -30,6 +30,7 @@ import {
   LogOut,
   Library,
   GalleryHorizontal,
+  AudioLines,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -116,6 +117,12 @@ const navItems: NavItemGroup[] = [
         href: '/theme-generator',
         icon: Layers,
         tooltip: 'Thematic Rewriter',
+      },
+      {
+        title: 'Audio Lab',
+        href: '/audio-lab',
+        icon: AudioLines,
+        tooltip: 'Audio Lab',
       },
       {
         title: 'Storyboard Canvas',

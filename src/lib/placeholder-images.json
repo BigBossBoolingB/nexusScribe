@@ -53,6 +53,12 @@
       "description": "A sequence of comic-book like panels showing a story.",
       "imageUrl": "https://picsum.photos/seed/storyboard-canvas-bg/600/400",
       "imageHint": "storyboard sequence"
+    },
+    {
+      "id": "audio-lab-bg",
+      "description": "Abstract visualization of sound waves.",
+      "imageUrl": "https://picsum.photos/seed/audio-lab-bg/600/400",
+      "imageHint": "sound waves"
     }
   ]
 }
