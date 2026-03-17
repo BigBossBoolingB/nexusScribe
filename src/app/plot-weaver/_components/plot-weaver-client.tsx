@@ -95,7 +95,7 @@ export function PlotWeaverClient() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="storyIdea">Story Idea</Label>
+              <Label htmlFor="storyIdea">Book Summary or Story Idea</Label>
               <Textarea
                 id="storyIdea"
                 name="storyIdea"

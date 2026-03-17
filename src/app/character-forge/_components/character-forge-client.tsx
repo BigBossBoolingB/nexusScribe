@@ -1,19 +1,21 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { useActionState, useTransition } from 'react';
+import { useActionState, useTransition, useState } from 'react';
 import { generateCharacters } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Users, Heart, BookUser, Save, ScanFace } from 'lucide-react';
+import { Loader2, Users, Heart, BookUser, Save, ScanFace, Sparkles, Image as ImageIcon } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore } from '@/firebase';
 import { saveGeneratedContent } from '@/lib/services/collection';
 import { useToast } from '@/hooks/use-toast';
+import { generateCharacterImage } from '../image-actions';
+import Image from 'next/image';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -56,6 +58,60 @@ function SaveButton({ generationData }: { generationData: any }) {
       </Button>
     );
   }
+
+function CharacterImage({ character }: { character: any }) {
+    const [isPending, startTransition] = useTransition();
+    const [imageDataUri, setImageDataUri] = useState<string | null>(null);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const { toast } = useToast();
+
+    const handleGenerate = (formData: FormData) => {
+        startTransition(async () => {
+            const result = await generateCharacterImage({ message: '', imageDataUri: null }, formData);
+            if(result.imageDataUri) {
+                setImageDataUri(result.imageDataUri);
+                setErrorMessage(null);
+                toast({ title: 'Image generated!', description: 'A portrait for your character has been created.' });
+            } else {
+                setErrorMessage(result.message);
+                toast({ variant: 'destructive', title: 'Error', description: result.message });
+            }
+        });
+    }
+
+    return (
+        <div className="mb-4 space-y-2">
+            <div className="aspect-square w-full rounded-lg bg-secondary flex items-center justify-center overflow-hidden border">
+            {imageDataUri ? (
+                <Image
+                src={imageDataUri}
+                alt={`AI generated image of ${character.name}`}
+                width={400}
+                height={400}
+                className="object-cover h-full w-full"
+                />
+            ) : isPending ? (
+                <Loader2 className="size-8 animate-spin text-muted-foreground" />
+            ) : (
+                <ImageIcon className="size-12 text-muted-foreground/50" />
+            )}
+            </div>
+
+            {!imageDataUri && !isPending && (
+                <form action={handleGenerate}>
+                    <input type="hidden" name="description" value={character.description} />
+                    <input type="hidden" name="appearance" value={character.appearance} />
+                    <Button type="submit" className="w-full" variant="secondary" size="sm">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Generate Portrait
+                    </Button>
+                </form>
+            )}
+
+            {errorMessage && <p className="text-destructive text-xs mt-2 text-center">{errorMessage}</p>}
+        </div>
+    );
+}
 
 export function CharacterForgeClient() {
   const [state, formAction] = useActionState(generateCharacters, {
@@ -129,99 +185,104 @@ export function CharacterForgeClient() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {state.data.output.characters.map((char, index) => (
               <Card key={index} className="flex flex-col">
-                <CardHeader>
-                  <CardTitle className="font-headline text-2xl">{char.name}</CardTitle>
-                  <p className="text-muted-foreground">{char.description}</p>
-                </CardHeader>
-                <CardContent className="flex-1 space-y-4">
-                  <div className="space-y-1">
-                    <h4 className="font-semibold">Personality Traits</h4>
-                    <div className="flex flex-wrap gap-2">
-                        {char.personalityTraits.map((trait, i) => <Badge key={i} variant="secondary">{trait}</Badge>)}
-                    </div>
-                  </div>
-                  <Accordion type="single" collapsible className="w-full">
-                    <AccordionItem value="backstory">
-                      <AccordionTrigger>
-                        <div className="flex items-center gap-2">
-                            <BookUser className="size-4" /> Backstory
+                <CardContent className="p-4 flex-1 flex flex-col">
+                    <CharacterImage character={char} />
+                    <div className="flex-1 flex flex-col">
+                        <div className="p-0">
+                            <CardTitle className="font-headline text-2xl">{char.name}</CardTitle>
+                            <p className="text-muted-foreground text-sm mt-1">{char.description}</p>
                         </div>
-                      </AccordionTrigger>
-                      <AccordionContent className="prose prose-sm dark:prose-invert">
-                        {char.backstory}
-                      </AccordionContent>
-                    </AccordionItem>
-                    <AccordionItem value="details">
-                      <AccordionTrigger>
-                        <div className="flex items-center gap-2">
-                            <ScanFace className="size-4" /> Details
-                        </div>
-                      </AccordionTrigger>
-                      <AccordionContent className="prose prose-sm dark:prose-invert space-y-4">
-                        <div>
-                            <h4 className="not-prose">Appearance</h4>
-                            <p>{char.appearance}</p>
-                        </div>
-                        
-                        <div>
-                            <h4 className="not-prose">Motivations</h4>
-                            <div className="flex flex-wrap gap-1">
-                                {char.motivations.map((item, i) => <Badge key={i} variant="secondary" className="not-prose">{item}</Badge>)}
+                        <div className="p-0 mt-4 flex-1 space-y-4">
+                        <div className="space-y-1">
+                            <h4 className="font-semibold text-sm">Personality</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {char.personalityTraits.map((trait, i) => <Badge key={i} variant="secondary">{trait}</Badge>)}
                             </div>
                         </div>
-
-                        <div>
-                            <h4 className="not-prose">Fears</h4>
-                            <div className="flex flex-wrap gap-1">
-                                {char.fears.map((item, i) => <Badge key={i} variant="secondary" className="not-prose">{item}</Badge>)}
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <h4 className="not-prose">Strengths</h4>
-                                <ul className="my-0">
-                                    {char.strengths.map((item, i) => <li key={i}>{item}</li>)}
-                                </ul>
-                            </div>
-                            <div>
-                                <h4 className="not-prose">Weaknesses</h4>
-                                 <ul className="my-0">
-                                    {char.weaknesses.map((item, i) => <li key={i}>{item}</li>)}
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div>
-                            <h4 className="not-prose">Quirk</h4>
-                            <p className="italic">"{char.quirk}"</p>
-                        </div>
-
-                      </AccordionContent>
-                    </AccordionItem>
-                    {char.relationships && char.relationships.length > 0 && (
-                        <AccordionItem value="relationships">
+                        <Accordion type="single" collapsible className="w-full">
+                            <AccordionItem value="backstory">
                             <AccordionTrigger>
-                                <div className="flex items-center gap-2">
-                                <Users className="size-4" /> Relationships
+                                <div className="flex items-center gap-2 text-sm">
+                                    <BookUser className="size-4" /> Backstory
                                 </div>
                             </AccordionTrigger>
-                            <AccordionContent>
-                                <ul className="space-y-3">
-                                {char.relationships.map((rel, i) => (
-                                    <li key={i} className="flex items-start gap-3">
-                                        <Heart className="size-4 mt-1 shrink-0 text-primary" />
-                                        <div>
-                                            <p className="font-semibold">{rel.targetCharacterName} <span className="text-sm font-normal text-muted-foreground">({rel.relationshipType})</span></p>
-                                            <p className="text-sm text-muted-foreground">{rel.dynamic}</p>
-                                        </div>
-                                    </li>
-                                ))}
-                                </ul>
+                            <AccordionContent className="prose prose-sm dark:prose-invert">
+                                {char.backstory}
                             </AccordionContent>
-                        </AccordionItem>
-                    )}
-                  </Accordion>
+                            </AccordionItem>
+                            <AccordionItem value="details">
+                            <AccordionTrigger>
+                                <div className="flex items-center gap-2 text-sm">
+                                    <ScanFace className="size-4" /> Details
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="prose prose-sm dark:prose-invert space-y-4">
+                                <div>
+                                    <h4 className="not-prose text-xs uppercase tracking-wider font-semibold">Appearance</h4>
+                                    <p>{char.appearance}</p>
+                                </div>
+                                
+                                <div>
+                                    <h4 className="not-prose text-xs uppercase tracking-wider font-semibold">Motivations</h4>
+                                    <div className="flex flex-wrap gap-1">
+                                        {char.motivations.map((item, i) => <Badge key={i} variant="outline" className="not-prose">{item}</Badge>)}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 className="not-prose text-xs uppercase tracking-wider font-semibold">Fears</h4>
+                                    <div className="flex flex-wrap gap-1">
+                                        {char.fears.map((item, i) => <Badge key={i} variant="outline" className="not-prose">{item}</Badge>)}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <h4 className="not-prose text-xs uppercase tracking-wider font-semibold">Strengths</h4>
+                                        <ul className="my-0 list-disc pl-4">
+                                            {char.strengths.map((item, i) => <li key={i}>{item}</li>)}
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 className="not-prose text-xs uppercase tracking-wider font-semibold">Weaknesses</h4>
+                                        <ul className="my-0 list-disc pl-4">
+                                            {char.weaknesses.map((item, i) => <li key={i}>{item}</li>)}
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 className="not-prose text-xs uppercase tracking-wider font-semibold">Quirk</h4>
+                                    <p className="italic">"{char.quirk}"</p>
+                                </div>
+
+                            </AccordionContent>
+                            </AccordionItem>
+                            {char.relationships && char.relationships.length > 0 && (
+                                <AccordionItem value="relationships">
+                                    <AccordionTrigger>
+                                        <div className="flex items-center gap-2 text-sm">
+                                        <Users className="size-4" /> Relationships
+                                        </div>
+                                    </AccordionTrigger>
+                                    <AccordionContent>
+                                        <ul className="space-y-3">
+                                        {char.relationships.map((rel, i) => (
+                                            <li key={i} className="flex items-start gap-3">
+                                                <Heart className="size-4 mt-1 shrink-0 text-primary" />
+                                                <div>
+                                                    <p className="font-semibold text-sm">{rel.targetCharacterName} <span className="text-xs font-normal text-muted-foreground">({rel.relationshipType})</span></p>
+                                                    <p className="text-xs text-muted-foreground">{rel.dynamic}</p>
+                                                </div>
+                                            </li>
+                                        ))}
+                                        </ul>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            )}
+                        </Accordion>
+                        </div>
+                    </div>
                 </CardContent>
               </Card>
             ))}

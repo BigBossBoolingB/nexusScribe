@@ -11,3 +11,4 @@ import '@/ai/flows/world-anvil-creation.ts';
 import '@/ai/flows/thematic-rewriter.ts';
 import '@/ai/flows/storyboard-canvas-generation.ts';
 import '@/ai/flows/audio-lab-tts.ts';
+import '@/ai/flows/text-to-image-generation.ts';
