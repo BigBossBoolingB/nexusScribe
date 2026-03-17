@@ -5,7 +5,7 @@ import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, AlertTriangle, Users, BookOpen, Heart, Trash2 } from 'lucide-react';
+import { Loader2, AlertTriangle, Users, BookOpen, Heart, Trash2, Layers, Sparkles, Zap, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
+import { Separator } from '@/components/ui/separator';
 
 function CharacterForgeContent({ content }: { content: any }) {
     const firestore = useFirestore();
@@ -255,6 +256,100 @@ function WorldAnvilContent({ content }: { content: any }) {
     );
 }
 
+function ThematicRewriterContent({ content }: { content: any }) {
+    const firestore = useFirestore();
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const handleDelete = () => {
+        if (!user) return;
+        deleteGeneratedContent(firestore, user.uid, content.id);
+        toast({
+            title: 'Content Deleted',
+            description: 'The item has been removed from your collection.',
+        })
+    }
+
+    return (
+        <Card className="flex flex-col">
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <Badge variant="secondary">{content.sourceTool}</Badge>
+                        <CardTitle className="font-headline text-2xl mt-2">
+                            Thematic Rewrite: <span className="text-primary">{content.input.desiredTheme}</span>
+                        </CardTitle>
+                        <CardDescription>Generated on {new Date(content.createdAt?.toDate()).toLocaleDateString()}</CardDescription>
+                    </div>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="size-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this item from your collection.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div>
+                    <h3 className="font-headline text-lg mb-2">Thematic Summary</h3>
+                    <p className="text-sm text-muted-foreground">{content.output.thematicSummary}</p>
+                </div>
+                <div>
+                    <h3 className="font-headline text-lg mb-2 flex items-center gap-2"><Sparkles className="size-5 text-primary" /> AI Writing Suggestions</h3>
+                    <div className="flex flex-wrap gap-2">
+                        {content.output.writingSuggestions.map((suggestion: string, i: number) => (
+                            <Badge key={i} variant="outline">{suggestion}</Badge>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <h3 className="font-headline text-lg mb-4">Rewritten Plot Points</h3>
+                    <div className="space-y-6">
+                        {content.output.rewrittenPlot.map((point: any, index: number) => (
+                             <Card key={index} className="overflow-hidden bg-secondary/30">
+                                <CardHeader>
+                                   <CardTitle className="text-md font-semibold">Event Rewrite #{index + 1}</CardTitle>
+                                </CardHeader>
+                                <CardContent className="grid gap-4">
+                                    <div>
+                                        <h4 className="font-semibold text-sm mb-2 text-muted-foreground">Original Event</h4>
+                                        <p className="text-sm p-3 rounded-md bg-background/50 border">{point.originalEvent}</p>
+                                    </div>
+                                    <div className="flex justify-center">
+                                        <ArrowRight className="size-5 text-primary rotate-90 sm:rotate-0" />
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold text-sm mb-2 text-muted-foreground">Revised Event</h4>
+                                        <p className="text-sm p-3 rounded-md bg-primary/10 border border-primary/50 text-primary-foreground/90">{point.revisedEvent}</p>
+                                    </div>
+                                    <Separator />
+                                    <div>
+                                        <h4 className="font-semibold text-sm mb-2 flex items-center gap-2"><Zap className="size-4" /> Justification</h4>
+                                        <p className="text-sm text-muted-foreground italic">"{point.justification}"</p>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
 export function MyCollectionClient() {
   const { user, loading: userLoading } = useUser();
   const firestore = useFirestore();
@@ -333,6 +428,8 @@ export function MyCollectionClient() {
                     return <PlotWeaverContent key={content.id} content={content} />
                 case 'WorldAnvil':
                     return <WorldAnvilContent key={content.id} content={content} />
+                case 'ThematicRewriter':
+                    return <ThematicRewriterContent key={content.id} content={content} />
                 default:
                     return null;
             }

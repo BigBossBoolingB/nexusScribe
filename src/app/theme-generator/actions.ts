@@ -17,7 +17,10 @@ const ThematicRewriterInputSchema = z.object({
 
 export type FormState = {
   message: string;
-  data: ThematicRewriterOutput | null;
+  data: {
+    input: ThematicRewriterInput;
+    output: ThematicRewriterOutput;
+  } | null;
   issues?: Record<string, string[] | undefined> | undefined;
 };
 
@@ -50,7 +53,10 @@ export async function generateThematicRewrite(
     }
     return {
       message: 'Thematic analysis and rewrite completed!',
-      data: result,
+      data: {
+        input: validatedFields.data,
+        output: result
+      },
     };
   } catch (error) {
     console.error('Thematic Rewriter Error:', error);

@@ -13,6 +13,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import type { CharacterForgeCreationInput, CharacterForgeCreationOutput } from '@/ai/flows/character-forge-creation';
 import type { PlotWeaverStructuringInput, PlotWeaverStructuringOutput } from '@/ai/flows/plot-weaver-structuring';
 import type { WorldAnvilCreationInput, WorldAnvilCreationOutput } from '@/ai/flows/world-anvil-creation';
+import type { ThematicRewriterInput, ThematicRewriterOutput } from '@/ai/flows/thematic-rewriter';
 
 type CharacterForgeContent = {
     sourceTool: 'CharacterForge';
@@ -32,7 +33,13 @@ type WorldAnvilContent = {
     output: WorldAnvilCreationOutput;
 }
 
-type GeneratedContent = CharacterForgeContent | PlotWeaverContent | WorldAnvilContent;
+type ThematicRewriterContent = {
+    sourceTool: 'ThematicRewriter';
+    input: ThematicRewriterInput;
+    output: ThematicRewriterOutput;
+}
+
+type GeneratedContent = CharacterForgeContent | PlotWeaverContent | WorldAnvilContent | ThematicRewriterContent;
 
 export function saveGeneratedContent(db: Firestore, userId: string, content: GeneratedContent) {
   const collectionRef = collection(db, 'users', userId, 'generatedContent');

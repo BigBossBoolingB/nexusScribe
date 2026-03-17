@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 import { generateThematicRewrite } from '../actions';
 import { Button } from '@/components/ui/button';
@@ -8,10 +8,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Zap, ArrowRight, Sparkles } from 'lucide-react';
+import { Loader2, Zap, ArrowRight, Sparkles, Save } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
+import { useUser, useFirestore } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { saveGeneratedContent } from '@/lib/services/collection';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -21,6 +24,38 @@ function SubmitButton() {
       Generate Rewrite
     </Button>
   );
+}
+
+function SaveButton({ generationData }: { generationData: any }) {
+    const [isPending, startTransition] = useTransition();
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+  
+    const handleSave = () => {
+      if (!user || !firestore || !generationData) return;
+      
+      startTransition(() => {
+        saveGeneratedContent(firestore, user.uid, {
+            sourceTool: 'ThematicRewriter',
+            input: generationData.input,
+            output: generationData.output,
+        });
+        toast({
+          title: 'Content Saved!',
+          description: 'Your thematic rewrite has been saved to your collection.',
+        });
+      });
+    };
+  
+    if (!user) return null;
+  
+    return (
+      <Button onClick={handleSave} disabled={isPending}>
+        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        Save to Collection
+      </Button>
+    );
 }
 
 export function ThemeGeneratorClient() {
@@ -90,9 +125,12 @@ export function ThemeGeneratorClient() {
 
       {state.data && (
         <section className="space-y-8">
-            <header>
-                <h2 className="font-headline text-3xl font-bold mb-2">Thematic Analysis & Rewrite</h2>
-                <p className="text-muted-foreground">{state.data.thematicSummary}</p>
+            <header className="flex justify-between items-start">
+                <div>
+                    <h2 className="font-headline text-3xl font-bold mb-2">Thematic Analysis & Rewrite</h2>
+                    <p className="text-muted-foreground">{state.data.output.thematicSummary}</p>
+                </div>
+                <SaveButton generationData={state.data} />
             </header>
 
             <Card>
@@ -103,7 +141,7 @@ export function ThemeGeneratorClient() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
-                    {state.data.writingSuggestions.map((suggestion, i) => (
+                    {state.data.output.writingSuggestions.map((suggestion, i) => (
                         <Button key={i} variant="outline" size="sm">{suggestion}</Button>
                     ))}
                 </CardContent>
@@ -112,7 +150,7 @@ export function ThemeGeneratorClient() {
             <div>
                 <h3 className="font-headline text-2xl font-bold mb-4">Rewritten Plot Points</h3>
                 <div className="space-y-6">
-                    {state.data.rewrittenPlot.map((point, index) => (
+                    {state.data.output.rewrittenPlot.map((point, index) => (
                         <Card key={index} className="overflow-hidden">
                             <CardHeader>
                                <CardTitle className="text-lg font-semibold">Event Rewrite #{index + 1}</CardTitle>
