@@ -7,6 +7,7 @@ const WorldAnvilCreationInputSchema = z.object({
   storyContext: z.string().min(10, { message: 'Please provide more context for your story (at least 10 characters).' }),
   locationType: z.string().min(3, { message: 'Please specify a location type (at least 3 characters).' }),
   keyElements: z.string().min(10, { message: 'Please describe some key elements (at least 10 characters).' }),
+  parentWorldContext: z.string().optional(),
 });
 
 export type FormState = {
@@ -23,6 +24,7 @@ export async function generateWorld(
     storyContext: formData.get('storyContext'),
     locationType: formData.get('locationType'),
     keyElements: formData.get('keyElements'),
+    parentWorldContext: formData.get('parentWorldContext'),
   });
 
   if (!validatedFields.success) {

@@ -1,15 +1,18 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import { useActionState } from 'react';
+import { useActionState, useState, useEffect } from 'react';
 import { generatePlot } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ArrowUp, ArrowDown } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import type { PlotWeaverStructuringOutput } from '@/ai/flows/plot-weaver-structuring';
+
+type PlotPoint = PlotWeaverStructuringOutput['plotPoints'][0];
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -26,6 +29,27 @@ export function PlotWeaverClient() {
     message: '',
     data: null,
   });
+
+  const [plotPoints, setPlotPoints] = useState<PlotPoint[]>([]);
+
+  useEffect(() => {
+    if (state.data) {
+      setPlotPoints(state.data.plotPoints);
+    }
+  }, [state.data]);
+
+  const handleMove = (index: number, direction: 'up' | 'down') => {
+    const newPlotPoints = [...plotPoints];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+
+    if (targetIndex < 0 || targetIndex >= newPlotPoints.length) {
+      return;
+    }
+
+    const [movedItem] = newPlotPoints.splice(index, 1);
+    newPlotPoints.splice(targetIndex, 0, movedItem);
+    setPlotPoints(newPlotPoints);
+  };
 
   return (
     <div className="grid gap-12">
@@ -66,16 +90,42 @@ export function PlotWeaverClient() {
         </div>
       </form>
 
-      {state.data && (
+      {state.data && plotPoints.length > 0 && (
         <section>
           <header className="mb-6 space-y-2">
             <h2 className="font-headline text-3xl font-bold">{state.data.title}</h2>
             <p className="text-muted-foreground">{state.data.summary}</p>
           </header>
-          <Accordion type="single" collapsible className="w-full space-y-2" defaultValue={state.data.plotPoints[0]?.title}>
-            {state.data.plotPoints.map((point, index) => (
-                <AccordionItem key={index} value={point.title} className="rounded-lg border bg-card px-4">
-                    <AccordionTrigger className="py-4 text-left font-headline text-lg hover:no-underline">{index + 1}. {point.title}</AccordionTrigger>
+          <Accordion type="single" collapsible className="w-full space-y-2" defaultValue={plotPoints[0]?.title}>
+            {plotPoints.map((point, index) => (
+                <AccordionItem key={`${point.title}-${index}`} value={point.title} className="rounded-lg border bg-card px-4">
+                    <AccordionTrigger className="py-4 text-left font-headline text-lg hover:no-underline group">
+                      <div className="flex items-center justify-between w-full pr-4">
+                        <span className="truncate">
+                          {index + 1}. {point.title}
+                        </span>
+                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7"
+                            disabled={index === 0}
+                            onClick={(e) => { e.stopPropagation(); handleMove(index, 'up'); }}
+                          >
+                            <ArrowUp className="size-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7"
+                            disabled={index === plotPoints.length - 1}
+                            onClick={(e) => { e.stopPropagation(); handleMove(index, 'down'); }}
+                          >
+                            <ArrowDown className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
                     <AccordionContent className="prose prose-sm dark:prose-invert pb-4">
                         {point.description}
                     </AccordionContent>

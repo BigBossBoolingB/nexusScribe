@@ -31,8 +31,8 @@ export function WorldAnvilClient() {
       <form action={formAction} className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Define Your World</CardTitle>
-            <CardDescription>Provide the core concepts, and the AI will build the foundation of your new reality.</CardDescription>
+            <CardTitle className="font-headline">Define Your World or Subculture</CardTitle>
+            <CardDescription>Provide the core concepts, and the AI will build the foundation of your new reality. To create a subculture, describe the main world it belongs to.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
@@ -45,23 +45,32 @@ export function WorldAnvilClient() {
                 rows={3}
               />
             </div>
+             <div className="grid gap-2">
+              <Label htmlFor="parentWorldContext">Parent World Context (Optional: for creating subcultures)</Label>
+              <Textarea
+                id="parentWorldContext"
+                name="parentWorldContext"
+                placeholder="Describe the main world where this subculture exists. What is its geography, primary culture, and technology level?"
+                rows={4}
+              />
+            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label htmlFor="locationType">Location Type</Label>
+                <Label htmlFor="locationType">Location/Subculture Type</Label>
                 <Input
                   id="locationType"
                   name="locationType"
-                  placeholder="e.g., Kingdom, Floating City, Desert Planet"
+                  placeholder="e.g., Kingdom, Floating City, Nomad Clan"
                   required
                 />
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="keyElements">Key Elements</Label>
+              <Label htmlFor="keyElements">Key Elements of the World/Subculture</Label>
               <Textarea
                 id="keyElements"
                 name="keyElements"
-                placeholder="Describe unique magic systems, crucial technologies, main factions, historical events, etc."
+                placeholder="Describe unique magic systems, crucial technologies, main factions, historical events, cultural taboos, etc."
                 required
                 rows={4}
               />
@@ -100,7 +109,7 @@ export function WorldAnvilClient() {
                 </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Map className="size-5" /> Geography</CardTitle>
+                        <CardTitle className="flex items-center gap-2"><Map className="size-5" /> Geography & Territory</CardTitle>
                     </CardHeader>
                     <CardContent className="prose prose-sm dark:prose-invert">
                         {state.data.geography}
