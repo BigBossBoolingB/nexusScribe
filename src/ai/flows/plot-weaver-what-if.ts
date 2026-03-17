@@ -11,14 +11,14 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const WhatIfScenariosInputSchema = z.object({
+const WhatIfScenariosInputSchema = z.object({
   storyContext: z.string().describe('The overall context of the story, including summary, characters, genre, etc.'),
   plotPointTitle: z.string().describe('The title of the plot point to generate alternatives for.'),
   plotPointDescription: z.string().describe('The original description of the plot point.'),
 });
 export type WhatIfScenariosInput = z.infer<typeof WhatIfScenariosInputSchema>;
 
-export const WhatIfScenariosOutputSchema = z.object({
+const WhatIfScenariosOutputSchema = z.object({
   scenarios: z.array(z.string()).describe('An array of 3 alternative descriptions for the plot point.'),
 });
 export type WhatIfScenariosOutput = z.infer<typeof WhatIfScenariosOutputSchema>;
