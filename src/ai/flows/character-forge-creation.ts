@@ -15,6 +15,12 @@ const CharacterSchema = z.object({
   description: z.string().describe('A brief overview of the character.'),
   backstory: z.string().describe('A detailed backstory for the character, relevant to the story context.'),
   personalityTraits: z.array(z.string()).describe('Key personality traits of the character.'),
+  appearance: z.string().describe("A description of the character's physical appearance."),
+  motivations: z.array(z.string()).describe("The primary motivations driving the character's actions."),
+  fears: z.array(z.string()).describe('The primary fears that influence the character.'),
+  strengths: z.array(z.string()).describe("The character's key strengths."),
+  weaknesses: z.array(z.string()).describe("The character's key weaknesses or flaws."),
+  quirk: z.string().describe('A unique habit, mannerism, or quirk the character possesses.'),
   relationships: z
     .array(
       z.object({
@@ -31,6 +37,10 @@ const CharacterForgeCreationInputSchema = z.object({
   characterArchetype: z
     .string()
     .describe('The desired archetype or role for the character(s) (e.g., hero, villain, mentor, sidekick, wise elder).'),
+  characterPrompt: z
+    .string()
+    .optional()
+    .describe('Optional: provide a brief prompt, a few keywords, or partial details for a character. The AI will flesh out the rest. This can be used for randomization or to "finish" a character idea.'),
   numCharacters: z.number().int().min(1).max(5).default(1).describe('The number of characters to generate (1-5).'),
   existingCharacters: z
     .array(
@@ -58,7 +68,7 @@ const characterForgePrompt = ai.definePrompt({
   name: 'characterForgeCreationPrompt',
   input: {schema: CharacterForgeCreationInputSchema},
   output: {schema: CharacterForgeCreationOutputSchema},
-  prompt: `You are an expert storyteller and character designer. Your task is to create context-aware characters for a story.
+  prompt: `You are an expert storyteller and character designer. Your task is to create deep, nuanced, and context-aware characters for a story.
 
 **Story Context:**
 {{{storyContext}}}
@@ -66,6 +76,12 @@ const characterForgePrompt = ai.definePrompt({
 {{#if characterArchetype}}
 **Desired Archetype(s):**
 {{{characterArchetype}}}
+{{/if}}
+
+{{#if characterPrompt}}
+**Character Prompt/Idea:**
+{{{characterPrompt}}}
+(Use this prompt as the primary inspiration. If it's a partial character, flesh it out completely.)
 {{/if}}
 
 {{#if existingCharacters.length}}
@@ -77,7 +93,20 @@ const characterForgePrompt = ai.definePrompt({
 {{/each}}
 {{/if}}
 
-Please generate {{numCharacters}} unique character(s) that fit the story context and desired archetype(s). Each character should have a detailed backstory, key personality traits, and defined relationships with other generated characters and any provided existing characters.
+Please generate {{numCharacters}} unique character(s) that fit the provided context.
+
+For each character, provide the following details:
+- **name**: The character's name.
+- **description**: A brief overview of the character.
+- **backstory**: A detailed backstory, relevant to the story context.
+- **personalityTraits**: Key personality traits.
+- **appearance**: A description of the character's physical appearance.
+- **motivations**: What drives the character.
+- **fears**: What the character is afraid of.
+- **strengths**: What they are good at.
+- **weaknesses**: Their significant flaws.
+- **quirk**: A unique habit, mannerism, or quirk.
+- **relationships**: Defined relationships with other generated characters and any provided existing characters.
 
 Ensure the output is a JSON array of character objects, strictly following the provided schema.
 `,

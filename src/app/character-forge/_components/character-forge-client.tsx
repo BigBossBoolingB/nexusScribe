@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Loader2, Users, Heart, BookUser, Save } from 'lucide-react';
+import { Loader2, Users, Heart, BookUser, Save, ScanFace } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore } from '@/firebase';
@@ -81,6 +81,15 @@ export function CharacterForgeClient() {
                     rows={4}
                     />
                 </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="characterPrompt">Character Prompt (Optional)</Label>
+                    <Textarea
+                        id="characterPrompt"
+                        name="characterPrompt"
+                        placeholder="e.g., A thief who only steals memories, an old god living in a skyscraper, a character named 'Silas' who is afraid of heights..."
+                        rows={3}
+                    />
+                </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="grid gap-2">
                     <Label htmlFor="characterArchetype">Character Archetype</Label>
@@ -140,6 +149,54 @@ export function CharacterForgeClient() {
                       </AccordionTrigger>
                       <AccordionContent className="prose prose-sm dark:prose-invert">
                         {char.backstory}
+                      </AccordionContent>
+                    </AccordionItem>
+                    <AccordionItem value="details">
+                      <AccordionTrigger>
+                        <div className="flex items-center gap-2">
+                            <ScanFace className="size-4" /> Details
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="prose prose-sm dark:prose-invert space-y-4">
+                        <div>
+                            <h4 className="not-prose">Appearance</h4>
+                            <p>{char.appearance}</p>
+                        </div>
+                        
+                        <div>
+                            <h4 className="not-prose">Motivations</h4>
+                            <div className="flex flex-wrap gap-1">
+                                {char.motivations.map((item, i) => <Badge key={i} variant="secondary" className="not-prose">{item}</Badge>)}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 className="not-prose">Fears</h4>
+                            <div className="flex flex-wrap gap-1">
+                                {char.fears.map((item, i) => <Badge key={i} variant="secondary" className="not-prose">{item}</Badge>)}
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <h4 className="not-prose">Strengths</h4>
+                                <ul className="my-0">
+                                    {char.strengths.map((item, i) => <li key={i}>{item}</li>)}
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 className="not-prose">Weaknesses</h4>
+                                 <ul className="my-0">
+                                    {char.weaknesses.map((item, i) => <li key={i}>{item}</li>)}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 className="not-prose">Quirk</h4>
+                            <p className="italic">"{char.quirk}"</p>
+                        </div>
+
                       </AccordionContent>
                     </AccordionItem>
                     {char.relationships && char.relationships.length > 0 && (

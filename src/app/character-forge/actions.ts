@@ -6,6 +6,7 @@ import { z } from 'zod';
 const CharacterForgeCreationInputSchema = z.object({
   storyContext: z.string().min(10, { message: 'Please provide more context for your story (at least 10 characters).' }),
   characterArchetype: z.string().min(3, { message: 'Please describe the archetype (at least 3 characters).' }),
+  characterPrompt: z.string().optional(),
   numCharacters: z.coerce.number().int().min(1, { message: 'Please generate at least 1 character.' }).max(5, { message: 'You can generate a maximum of 5 characters at a time.' }),
 });
 
@@ -25,6 +26,7 @@ export async function generateCharacters(
   const validatedFields = CharacterForgeCreationInputSchema.safeParse({
     storyContext: formData.get('storyContext'),
     characterArchetype: formData.get('characterArchetype'),
+    characterPrompt: formData.get('characterPrompt'),
     numCharacters: formData.get('numCharacters'),
   });
 
